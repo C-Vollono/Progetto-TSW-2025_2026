@@ -55,7 +55,7 @@ public class AccessControlFilter extends HttpFilter implements Filter {
             path.endsWith("/login") ||
             path.endsWith("registrazione.jsp") || 
             path.endsWith("/registrazione") ||
-            path.endsWith("/logout")) { // <--- AGGIUNTO: Eccezione per la LogoutServlet
+            path.endsWith("/logout")) { 
             
             chain.doFilter(request, response);
             return;
@@ -69,7 +69,7 @@ public class AccessControlFilter extends HttpFilter implements Filter {
         }
         
         // Caso B: L'utente prova ad andare in un'area amministrativa ma non è loggato OPPURE non è admin
-        if (path.contains("/jsp/admin/")) {
+        if (path.contains("/jsp/admin/")  || path.contains("/admin/")) {
             if (utente == null || isAdmin == null || !isAdmin) {
                 System.out.println("[AccessControl] ACCESSO NEGATO su area admin per la risorsa: " + path);
                 
