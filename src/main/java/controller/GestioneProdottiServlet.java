@@ -17,6 +17,16 @@ import model.dao.ProdottoDAO;
 import model.dao.MacrocategoriaDAO;
 import model.dao.MicrocategoriaDAO;
 
+// import per gestione download immagini
+import java.io.InputStream;
+import java.net.URL;
+import java.net.URLConnection;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+import java.util.UUID;
+
 @WebServlet("/Admin/GestioneProdotti")
 public class GestioneProdottiServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
@@ -29,7 +39,7 @@ public class GestioneProdottiServlet extends HttpServlet {
         String action = request.getParameter("action");
         
         try {
-            // --- AGGIUNTO: GESTIONE APERTURA FORM INSERIMENTO ---
+            // --- GESTIONE APERTURA FORM INSERIMENTO ---
             if (action != null && action.equalsIgnoreCase("insertForm")) {
                 try {
                     List<MacrocategoriaBean> tutteLeMacro = macrocategoriaDAO.doRetrieveAll();
@@ -39,12 +49,11 @@ public class GestioneProdottiServlet extends HttpServlet {
                 } catch (SQLException e) {
                     e.printStackTrace();
                 }
-                // Invia alla tua JSP di inserimento (assicurati che il percorso e il nome del file siano corretti)
                 request.getRequestDispatcher("/jsp/admin/InserimentoProdottoForm.jsp").forward(request, response);
                 return;
             }
 
-            // --- GESTIONE APERTURA FORM MODIFICA (GIA' PRESENTE) ---
+            // --- GESTIONE APERTURA FORM MODIFICA ---
             if (action != null && action.equalsIgnoreCase("editForm")) {
                 try {
                     List<MacrocategoriaBean> tutteLeMacro = macrocategoriaDAO.doRetrieveAll();
@@ -77,7 +86,7 @@ public class GestioneProdottiServlet extends HttpServlet {
                 return;
             }
 
-            // --- GESTIONE VISUALIZZAZIONE CATALOGO STANDARD (GIA' PRESENTE) ---
+            // --- GESTIONE VISUALIZZAZIONE CATALOGO STANDARD ---
             String searchQuery = request.getParameter("searchQuery");
             String categoria = request.getParameter("categoria");
             String microcategoria = request.getParameter("microcategoria");
@@ -92,6 +101,7 @@ public class GestioneProdottiServlet extends HttpServlet {
             if (ordina == null) ordina = "rilevanza";
             if (searchQuery == null) searchQuery = "";
 
+            // Recupero Categorie
             List<MacrocategoriaBean> tutteLeMacro = macrocategoriaDAO.doRetrieveAll(); 
             request.setAttribute("tutteLeMacro", tutteLeMacro);
 
@@ -101,8 +111,13 @@ public class GestioneProdottiServlet extends HttpServlet {
                 request.setAttribute("microDiQuestaMacro", microDiQuestaMacro);
             }
 
-         // Il parametro 'true' dice al DAO di prelevare sia i prodotti disponibili che quelli esauriti (quantita = 0)
-            List<ProdottoBean> listaProdottiFiltrati = productoDAO.doRetrieveByFilters(categoria, microcategoria, marca, prezzoRange, searchQuery, ordina, true);
+            // Recupero lista marche
+            List<String> tutteLeMarche = productoDAO.doRetrieveAllMarche(); 
+            request.setAttribute("tutteLeMarche", tutteLeMarche);
+
+            // true = include anche prodotti con quantita = 0
+            List<ProdottoBean> listaProdottiFiltrati = productoDAO.doRetrieveByFilters(
+                    categoria, microcategoria, marca, prezzoRange, searchQuery, ordina, true);
             request.setAttribute("prodottiCatalogo", listaProdottiFiltrati); 
 
             request.setAttribute("searchQuery", searchQuery);
@@ -132,16 +147,17 @@ public class GestioneProdottiServlet extends HttpServlet {
                 if (action.equalsIgnoreCase("insert")) {
                     ProdottoBean p = new ProdottoBean();
                     
-                    // MODIFICATO: Parametri allineati alla nuova struttura del form JSP di inserimento
                     p.setMarca(request.getParameter("marca"));
                     p.setModello(request.getParameter("modello"));
-                    p.setTipo(request.getParameter("tipo")); // Riceve il nome della Macrocategoria selezionata
+                    p.setTipo(request.getParameter("tipo")); 
                     p.setPrezzo(Double.parseDouble(request.getParameter("prezzo")));
                     p.setQuantita(Integer.parseInt(request.getParameter("quantita")));
                     p.setDescrizione(request.getParameter("descrizione"));
-                    p.setUrlImmagine(request.getParameter("urlImmagine"));
+
+                    String rawUrlImg = request.getParameter("urlImmagine");
+                    String imagePathToSave = processImageUrl(rawUrlImg, request);
+                    p.setUrlImmagine(imagePathToSave);
                     
-                    // MODIFICATO: Lettura dinamica dell'ID Sotto-Categoria dal form invece del valore fisso 1
                     p.setIdMicro(Integer.parseInt(request.getParameter("idMicro")));
                     
                     productoDAO.doSave(p);
@@ -156,7 +172,11 @@ public class GestioneProdottiServlet extends HttpServlet {
                     p.setPrezzo(Double.parseDouble(request.getParameter("prezzo")));
                     p.setQuantita(Integer.parseInt(request.getParameter("quantita")));
                     p.setDescrizione(request.getParameter("descrizione"));
-                    p.setUrlImmagine(request.getParameter("urlImmagine"));
+
+                    String rawUrlImg = request.getParameter("urlImmagine");
+                    String imagePathToSave = processImageUrl(rawUrlImg, request);
+                    p.setUrlImmagine(imagePathToSave);
+
                     p.setIdMicro(Integer.parseInt(request.getParameter("idMicro")));
                     
                     productoDAO.doUpdate(p);
@@ -174,5 +194,55 @@ public class GestioneProdottiServlet extends HttpServlet {
         }
         
         response.sendRedirect(request.getContextPath() + "/Admin/GestioneProdotti");
+    }
+
+    // Gestisce urlImmagine: path interno oppure URL remoto da scaricare in /images/prodotti
+    private String processImageUrl(String rawUrl, HttpServletRequest request) throws IOException {
+        if (rawUrl == null) return null;
+        String trimmed = rawUrl.trim();
+        if (trimmed.isEmpty()) return null;
+
+        // Caso 1: path interno (non http/https)
+        if (!(trimmed.startsWith("http://") || trimmed.startsWith("https://"))) {
+            if (trimmed.startsWith("images/")) {
+                trimmed = trimmed.substring("images/".length());
+            } else if (trimmed.startsWith("/images/")) {
+                trimmed = trimmed.substring("/images/".length());
+            }
+            return trimmed; // es. "prodotti/chitarre/lespaul.png"
+        }
+
+        // Caso 2: URL remoto -> scarico in /images/prodotti
+        URL url = new URL(trimmed);
+        URLConnection conn = url.openConnection();
+        conn.setConnectTimeout(5000);
+        conn.setReadTimeout(5000);
+
+        String contentType = conn.getContentType();
+        if (contentType == null || !contentType.startsWith("image/")) {
+            // non è un'immagine: salvo comunque l'URL così com'è
+            return trimmed;
+        }
+
+        String extension = ".jpg";
+        String path = url.getPath();
+        int dotIndex = path.lastIndexOf('.');
+        if (dotIndex > 0 && dotIndex < path.length() - 1) {
+            extension = path.substring(dotIndex);
+        }
+
+        String fileName = UUID.randomUUID().toString() + extension;
+        String relativePath = "prodotti/" + fileName; // ciò che va nel DB
+
+        String imagesRoot = request.getServletContext().getRealPath("/images");
+        Path targetDir = Paths.get(imagesRoot, "prodotti");
+        Files.createDirectories(targetDir);
+
+        Path targetFile = targetDir.resolve(fileName);
+        try (InputStream in = conn.getInputStream()) {
+            Files.copy(in, targetFile, StandardCopyOption.REPLACE_EXISTING);
+        }
+
+        return relativePath;
     }
 }
