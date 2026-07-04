@@ -12,20 +12,6 @@
         <p>Controlla i tuoi articoli prima di procedere al pagamento.</p>
     </div>
 
-    <c:if test="${not empty sessionScope.messaggioErrore}">
-        <div class="error-msg server-error catalog-error-container cart-msg">
-            ${sessionScope.messaggioErrore}
-        </div>
-        <c:remove var="messaggioErrore" scope="session" />
-    </c:if>
-    
-    <c:if test="${not empty sessionScope.messaggioSuccesso}">
-        <div class="success-msg cart-msg">
-            ${sessionScope.messaggioSuccesso}
-        </div>
-        <c:remove var="messaggioSuccesso" scope="session" />
-    </c:if>
-
     <div class="cart-container">
         <div class="cart-items-list">
             <c:choose>

@@ -93,6 +93,14 @@
                                     	<img src="${pageContext.request.contextPath}/images/cart.svg" alt="Carrello" class="btn-cart-icon">
                                     </button>
                                 </form>
+                                
+                                <c:if test="${not empty sessionScope.utenteLoggato}">
+    								<button type="button" class="btn-cuore" 
+            							data-id="${prodotto.idProdotto}" 
+            							aria-label="Aggiungi ai preferiti">
+        								&#10084;
+   									</button>
+								</c:if>
                             </div>
                         </div>
                     </div>
@@ -109,5 +117,6 @@
 </section>
 
 <script defer src="${pageContext.request.contextPath}/js/main.js"></script>
+<script src="${pageContext.request.contextPath}/js/preferiti.js"></script>
 
 <jsp:include page="/jsp/footer.jsp" />

@@ -77,7 +77,7 @@
 
 	<div class="product-reviews-section">
     	<h2>Recensioni dei Clienti</h2>
-    
+    	
     		<c:choose>
         		<c:when test="${not empty sessionScope.utenteLoggato}">
             		<div class="review-form-container">

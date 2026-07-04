@@ -613,7 +613,7 @@ document.addEventListener("DOMContentLoaded", function() {
         if (e.target === modalRicevuta) modalRicevuta.classList.remove("active");
     });
 	
-	//GESTIONE STAMPA RICEVUTA
+		//GESTIONE STAMPA RICEVUTA
 	    const btnPrintRicevuta = document.getElementById('btnPrintRicevutaModal');
 	    if (btnPrintRicevuta) {
 	        btnPrintRicevuta.addEventListener('click', function(e) {
@@ -621,4 +621,188 @@ document.addEventListener("DOMContentLoaded", function() {
 	            window.print();
 	        });
 	    }
+		
+		//GESTIONE AGGIUNTA INDIRIZZO
+	    const formAggiungiIndirizzo = document.getElementById("formAggiungiIndirizzo");
+	    if (formAggiungiIndirizzo) {
+	        formAggiungiIndirizzo.addEventListener("submit", function(e) {
+	            e.preventDefault();
+	            
+	            const msgIndirizzo = document.getElementById("msgIndirizzo");
+	            msgIndirizzo.textContent = "Salvataggio in corso...";
+	            msgIndirizzo.className = "form-message-margin";
+
+	            const params = new URLSearchParams(new FormData(this));
+
+	            fetch("Profilo", { method: 'POST', body: params })
+	            .then(response => response.json())
+	            .then(data => {
+	                if (data.success) {
+	                    msgIndirizzo.textContent = data.message;
+	                    msgIndirizzo.className = "success-msg-js form-message-margin";
+	                    
+	                    setTimeout(() => {
+	                        window.location.hash = "impostazioni";
+	                        window.location.reload();
+	                    }, 1000);
+	                } else {
+	                    msgIndirizzo.textContent = data.message || "Errore durante il salvataggio.";
+	                    msgIndirizzo.className = "error-msg-js form-message-margin";
+	                }
+	            })
+	            .catch(() => {
+	                msgIndirizzo.textContent = "Errore di connessione al server.";
+	                msgIndirizzo.className = "error-msg-js form-message-margin";
+	            });
+	        });
+	    }
+
+	    //GESTIONE AGGIUNTA METODO DI PAGAMENTO
+	    const formAggiungiPagamento = document.getElementById("formAggiungiPagamento");
+	    if (formAggiungiPagamento) {
+	        formAggiungiPagamento.addEventListener("submit", function(e) {
+	            e.preventDefault();
+	            
+	            const msgPagamento = document.getElementById("msgPagamento");
+	            msgPagamento.textContent = "Salvataggio in corso...";
+	            msgPagamento.className = "form-message-margin";
+
+	            const params = new URLSearchParams(new FormData(this));
+
+	            fetch("Profilo", { method: 'POST', body: params })
+	            .then(response => response.json())
+	            .then(data => {
+	                if (data.success) {
+	                    msgPagamento.textContent = data.message;
+	                    msgPagamento.className = "success-msg-js form-message-margin";
+	                    
+	                    setTimeout(() => {
+	                        window.location.hash = "impostazioni";
+	                        window.location.reload();
+	                    }, 1000);
+	                } else {
+	                    msgPagamento.textContent = data.message || "Errore durante il salvataggio.";
+	                    msgPagamento.className = "error-msg-js form-message-margin";
+	                }
+	            })
+	            .catch(() => {
+	                msgPagamento.textContent = "Errore di connessione al server.";
+	                msgPagamento.className = "error-msg-js form-message-margin";
+	            });
+	        });
+	    }
+		
+		//GESTIONE ELIMINAZIONE INDIRIZZO
+	    const btnEliminaIndirizzo = document.querySelectorAll('.btn-elimina-indirizzo');
+	    const modalConfermaInd = document.getElementById('modalConfermaIndirizzo');
+	    const btnAnnullaInd = document.getElementById('btnAnnullaInd');
+	    const btnConfermaInd = document.getElementById('btnConfermaInd');
+	    
+	    let idIndirizzoDaEliminare = null;
+	    let rigaIndirizzoDaEliminare = null;
+
+	    btnEliminaIndirizzo.forEach(btn => {
+	        btn.addEventListener('click', function(e) {
+	            e.preventDefault();
+	            idIndirizzoDaEliminare = this.getAttribute('data-id');
+	            rigaIndirizzoDaEliminare = this.closest('.indirizzo-item');
+	            if(modalConfermaInd) modalConfermaInd.classList.add('active');
+	        });
+	    });
+
+	    if (btnAnnullaInd) {
+	        btnAnnullaInd.addEventListener('click', () => {
+	            modalConfermaInd.classList.remove('active');
+	            idIndirizzoDaEliminare = null;
+	            rigaIndirizzoDaEliminare = null;
+	        });
+	    }
+
+	    if (btnConfermaInd) {
+	        btnConfermaInd.addEventListener('click', () => {
+	            modalConfermaInd.classList.remove('active');
+	            if (!idIndirizzoDaEliminare || !rigaIndirizzoDaEliminare) return;
+
+	            const params = new URLSearchParams();
+	            params.append('action', 'eliminaIndirizzo');
+	            params.append('idSpedizione', idIndirizzoDaEliminare);
+
+	            fetch("Profilo", { method: 'POST', body: params })
+	            .then(response => response.json())
+	            .then(data => {
+	                if (data.success) {
+	                    rigaIndirizzoDaEliminare.style.transition = "opacity 0.3s ease";
+	                    rigaIndirizzoDaEliminare.style.opacity = "0";
+	                    setTimeout(() => {
+	                        const lista = rigaIndirizzoDaEliminare.parentNode;
+	                        rigaIndirizzoDaEliminare.remove();
+	                        if (lista.children.length === 0) {
+	                            lista.outerHTML = '<p class="text-empty">Nessun indirizzo di spedizione salvato.</p>';
+	                        }
+	                    }, 300);
+	                }
+	            })
+	            .catch(() => console.error("Errore di connessione."));
+	        });
+	    }
+
+	    //GESTIONE ELIMINAZIONE METODO DI PAGAMENTO
+	    const btnEliminaPagamento = document.querySelectorAll('.btn-elimina-pagamento');
+	    const modalConfermaPag = document.getElementById('modalConfermaPagamento');
+	    const btnAnnullaPag = document.getElementById('btnAnnullaPag');
+	    const btnConfermaPag = document.getElementById('btnConfermaPag');
+	    
+	    let idPagamentoDaEliminare = null;
+	    let rigaPagamentoDaEliminare = null;
+
+	    btnEliminaPagamento.forEach(btn => {
+	        btn.addEventListener('click', function(e) {
+	            e.preventDefault();
+	            idPagamentoDaEliminare = this.getAttribute('data-id');
+	            rigaPagamentoDaEliminare = this.closest('.indirizzo-item'); // Entrambi usano la stessa classe per la riga
+	            if(modalConfermaPag) modalConfermaPag.classList.add('active');
+	        });
+	    });
+
+	    if (btnAnnullaPag) {
+	        btnAnnullaPag.addEventListener('click', () => {
+	            modalConfermaPag.classList.remove('active');
+	            idPagamentoDaEliminare = null;
+	            rigaPagamentoDaEliminare = null;
+	        });
+	    }
+
+	    if (btnConfermaPag) {
+	        btnConfermaPag.addEventListener('click', () => {
+	            modalConfermaPag.classList.remove('active');
+	            if (!idPagamentoDaEliminare || !rigaPagamentoDaEliminare) return;
+
+	            const params = new URLSearchParams();
+	            params.append('action', 'eliminaPagamento');
+	            params.append('idPagamento', idPagamentoDaEliminare);
+
+	            fetch("Profilo", { method: 'POST', body: params })
+	            .then(response => response.json())
+	            .then(data => {
+	                if (data.success) {
+	                    rigaPagamentoDaEliminare.style.transition = "opacity 0.3s ease";
+	                    rigaPagamentoDaEliminare.style.opacity = "0";
+	                    setTimeout(() => {
+	                        const lista = rigaPagamentoDaEliminare.parentNode;
+	                        rigaPagamentoDaEliminare.remove();
+	                        if (lista.children.length === 0) {
+	                            lista.outerHTML = '<p class="text-empty">Nessun metodo di pagamento salvato.</p>';
+	                        }
+	                    }, 300);
+	                }
+	            })
+	            .catch(() => console.error("Errore di connessione."));
+	        });
+	    }
+
+	    // clicca fuori modale
+	    window.addEventListener("click", function(e) {
+	        if (e.target === modalConfermaInd) modalConfermaInd.classList.remove("active");
+	        if (e.target === modalConfermaPag) modalConfermaPag.classList.remove("active");
+	    });
 });
