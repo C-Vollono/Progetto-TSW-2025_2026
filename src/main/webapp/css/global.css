@@ -34,7 +34,7 @@ main{
 }
 
 /*ELEMENTI GLOBALI CONDIVISI*/
-.btn-gold { /* Bottone dorato usato in tutto il sito */
+.btn-gold {
     display: inline-block;
     padding: 12px 24px;
     background-color: var(--accent-gold);
@@ -310,12 +310,12 @@ main{
 
 /*SUCCESSI */
 .toast-notification.success {
-    background-color: #15803d; /* Verde */
+    background-color: #15803d; 
 }
 
 /*ERRORI */
 .toast-notification.error {
-    background-color: #b91c1c; /* Rosso */
+    background-color: #b91c1c; 
 }
 
 /*TENDINA UTENTE LOGGATO*/

@@ -14,6 +14,7 @@ import javax.servlet.http.HttpSession;
 import javax.servlet.http.HttpFilter;
 import model.bean.UtenteBean;
 
+//Filtro per il controllo degli accessi a risorse comuni e admin
 @WebFilter(filterName = "/AccessControlFilter", urlPatterns = "/*")
 public class AccessControlFilter extends HttpFilter implements Filter {
 
@@ -31,10 +32,10 @@ public class AccessControlFilter extends HttpFilter implements Filter {
         HttpServletRequest httpRequest = (HttpServletRequest) request;
         HttpServletResponse httpResponse = (HttpServletResponse) response;
         
-        // 1. Recuperiamo la sessione (senza crearne una nuova se non esiste)
+        // Recuperiamo la sessione (senza crearne una nuova se non esiste)
         HttpSession session = httpRequest.getSession(false);
         
-        // 2. Estraiamo il Bean Utente e il flag isAdmin
+        // Estraiamo il Bean Utente e il flag isAdmin
         UtenteBean utente = (session != null) ? (UtenteBean) session.getAttribute("utenteLoggato") : null;
         
         Boolean isAdmin = null;
@@ -42,12 +43,12 @@ public class AccessControlFilter extends HttpFilter implements Filter {
             isAdmin = utente.isIsAdmin(); 
         }
         
-        // 3. Controlliamo l'URI completo convertito in MINUSCOLO
+        // Controlliamo l'URI completo convertito in MINUSCOLO
         String path = httpRequest.getRequestURI().toLowerCase();
         
         System.out.println("[AccessControl-DEBUG] Richiesta intercettata verso l'URI: " + path);
         
-        // 4. BLOCCO DELLE ECCEZIONI
+        // BLOCCO DELLE ECCEZIONI
         if (path.contains("/css/") || 
             path.contains("/images/") || 
             path.contains("/js/") || 

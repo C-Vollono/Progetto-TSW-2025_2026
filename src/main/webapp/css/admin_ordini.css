@@ -1,5 +1,6 @@
 @charset "UTF-8";
 
+/* Contenitore principale ordini */
 .admin-orders-container {
     max-width: 1400px;
     margin: 40px auto;
@@ -7,6 +8,7 @@
     font-family: Arial, sans-serif;
 }
 
+/* Header e titolo sezione */
 .orders-header {
     display: flex;
     justify-content: space-between;
@@ -27,6 +29,7 @@
     color: #b5832e;
 }
 
+/* Barre di controllo e filtri */
 .orders-controls-bar {
     background: #fdfdfd;
     border: 1px solid #eaeaea;
@@ -322,6 +325,7 @@
     text-decoration: underline;
 }
 
+/* Responsive design per tablet e mobile */
 @media (max-width: 900px) {
     .orders-filter-form {
         flex-direction: column;

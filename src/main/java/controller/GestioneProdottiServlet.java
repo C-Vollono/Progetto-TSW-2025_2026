@@ -27,6 +27,7 @@ import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.UUID;
 
+//Servlet admin per gestione catalogo prodotti
 @WebServlet("/Admin/GestioneProdotti")
 public class GestioneProdottiServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
@@ -39,7 +40,7 @@ public class GestioneProdottiServlet extends HttpServlet {
         String action = request.getParameter("action");
         
         try {
-            // --- GESTIONE APERTURA FORM INSERIMENTO ---
+        	// Apertura form di inserimento o modifica
             if (action != null && action.equalsIgnoreCase("insertForm")) {
                 try {
                     List<MacrocategoriaBean> tutteLeMacro = macrocategoriaDAO.doRetrieveAll();
@@ -53,7 +54,6 @@ public class GestioneProdottiServlet extends HttpServlet {
                 return;
             }
 
-            // --- GESTIONE APERTURA FORM MODIFICA ---
             if (action != null && action.equalsIgnoreCase("editForm")) {
                 try {
                     List<MacrocategoriaBean> tutteLeMacro = macrocategoriaDAO.doRetrieveAll();
@@ -65,17 +65,21 @@ public class GestioneProdottiServlet extends HttpServlet {
                 }
 
                 String idParam = request.getParameter("idProdotto");
+                
                 if (idParam != null && !idParam.trim().isEmpty()) {
+                	
                     try {
                         int idProdotto = Integer.parseInt(idParam);
                         ProdottoBean prodotto = productoDAO.doRetrieveByKey(idProdotto); 
                         request.setAttribute("prodotto", prodotto);
+                        
                     } catch (NumberFormatException | SQLException e) {
                         e.printStackTrace();
                         request.getSession().setAttribute("messaggioErrore", "ID Prodotto non valido o non trovato.");
                         response.sendRedirect(request.getContextPath() + "/Admin/GestioneProdotti");
                         return;
                     }
+                    
                 } else {
                     request.getSession().setAttribute("messaggioErrore", "Impossibile modificare: ID Prodotto mancante.");
                     response.sendRedirect(request.getContextPath() + "/Admin/GestioneProdotti");
@@ -86,7 +90,7 @@ public class GestioneProdottiServlet extends HttpServlet {
                 return;
             }
 
-            // --- GESTIONE VISUALIZZAZIONE CATALOGO STANDARD ---
+            // Visualizzazione catalogo admin con filtri
             String searchQuery = request.getParameter("searchQuery");
             String categoria = request.getParameter("categoria");
             String microcategoria = request.getParameter("microcategoria");
@@ -101,7 +105,6 @@ public class GestioneProdottiServlet extends HttpServlet {
             if (ordina == null) ordina = "rilevanza";
             if (searchQuery == null) searchQuery = "";
 
-            // Recupero Categorie
             List<MacrocategoriaBean> tutteLeMacro = macrocategoriaDAO.doRetrieveAll(); 
             request.setAttribute("tutteLeMacro", tutteLeMacro);
 
@@ -111,11 +114,9 @@ public class GestioneProdottiServlet extends HttpServlet {
                 request.setAttribute("microDiQuestaMacro", microDiQuestaMacro);
             }
 
-            // Recupero lista marche
             List<String> tutteLeMarche = productoDAO.doRetrieveAllMarche(); 
             request.setAttribute("tutteLeMarche", tutteLeMarche);
 
-            // true = include anche prodotti con quantita = 0
             List<ProdottoBean> listaProdottiFiltrati = productoDAO.doRetrieveByFilters(
                     categoria, microcategoria, marca, prezzoRange, searchQuery, ordina, true);
             request.setAttribute("prodottiCatalogo", listaProdottiFiltrati); 
@@ -142,8 +143,9 @@ public class GestioneProdottiServlet extends HttpServlet {
         HttpSession session = request.getSession();
         
         try {
+        	// Gestione inserimento, modifica o eliminazione prodotto
             if (action != null) {
-                // INSERIMENTO NUOVO PRODOTTO
+            	
                 if (action.equalsIgnoreCase("insert")) {
                     ProdottoBean p = new ProdottoBean();
                     
@@ -164,6 +166,7 @@ public class GestioneProdottiServlet extends HttpServlet {
                     session.setAttribute("messaggioSuccesso", "Prodotto inserito con successo!");
                     
                 } else if (action.equalsIgnoreCase("update")) {
+                	
                     ProdottoBean p = new ProdottoBean();
                     p.setIdProdotto(Integer.parseInt(request.getParameter("idProdotto")));
                     p.setModello(request.getParameter("modello"));
@@ -183,6 +186,7 @@ public class GestioneProdottiServlet extends HttpServlet {
                     session.setAttribute("messaggioSuccesso", "Prodotto aggiornato con successo!");
                     
                 } else if (action.equalsIgnoreCase("delete")) {
+                	
                     int idProdotto = Integer.parseInt(request.getParameter("idProdotto"));
                     productoDAO.doDelete(idProdotto);
                     session.setAttribute("messaggioSuccesso", "Prodotto eliminato correttamente!");
@@ -202,17 +206,15 @@ public class GestioneProdottiServlet extends HttpServlet {
         String trimmed = rawUrl.trim();
         if (trimmed.isEmpty()) return null;
 
-        // Caso 1: path interno (non http/https)
         if (!(trimmed.startsWith("http://") || trimmed.startsWith("https://"))) {
             if (trimmed.startsWith("images/")) {
                 trimmed = trimmed.substring("images/".length());
             } else if (trimmed.startsWith("/images/")) {
                 trimmed = trimmed.substring("/images/".length());
             }
-            return trimmed; // es. "prodotti/chitarre/lespaul.png"
+            return trimmed;
         }
 
-        // Caso 2: URL remoto -> scarico in /images/prodotti
         URL url = new URL(trimmed);
         URLConnection conn = url.openConnection();
         conn.setConnectTimeout(5000);
@@ -220,7 +222,6 @@ public class GestioneProdottiServlet extends HttpServlet {
 
         String contentType = conn.getContentType();
         if (contentType == null || !contentType.startsWith("image/")) {
-            // non è un'immagine: salvo comunque l'URL così com'è
             return trimmed;
         }
 
@@ -232,7 +233,7 @@ public class GestioneProdottiServlet extends HttpServlet {
         }
 
         String fileName = UUID.randomUUID().toString() + extension;
-        String relativePath = "prodotti/" + fileName; // ciò che va nel DB
+        String relativePath = "prodotti/" + fileName; 
 
         String imagesRoot = request.getServletContext().getRealPath("/images");
         Path targetDir = Paths.get(imagesRoot, "prodotti");

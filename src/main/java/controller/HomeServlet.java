@@ -14,6 +14,7 @@ import javax.servlet.http.HttpServletResponse;
 import model.bean.ProdottoBean;
 import model.dao.ProdottoDAO;
 
+//Servlet della home: carica i prodotti in evidenza
 @WebServlet(urlPatterns = {"/Home", ""})
 public class HomeServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
@@ -37,6 +38,7 @@ public class HomeServlet extends HttpServlet {
                 prodottiDalDB = new ArrayList<>();
             }
             
+            // Limita i prodotti mostrati in home
             if (prodottiDalDB.size() > 4) {
                 prodottiDalDB = new ArrayList<>(prodottiDalDB.subList(0, 4));
             }
@@ -49,7 +51,6 @@ public class HomeServlet extends HttpServlet {
                 mappaProdotto.put("idProdotto", p.getIdProdotto());                        
                 mappaProdotto.put("urlImmagine", p.getUrlImmagine());                   
                 
-                // Uniamo Marca e Modello nel campo unico "nome" cercato dal frontend
                 String nomeCompleto = (p.getMarca() != null ? p.getMarca() : "") + " " + (p.getModello() != null ? p.getModello() : "");
                 
                 mappaProdotto.put("nome", nomeCompleto.trim());                    

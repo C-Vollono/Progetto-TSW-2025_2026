@@ -10,9 +10,10 @@ import java.util.List;
 import model.bean.OrdineBean;
 import util.ConPool;
 
+//DAO per la gestione degli ordini
 public class OrdineDAO {
 
-    // 1. INSERISCI NUOVO ORDINE E RECUPERA LE CHIAVI PRIMARIE (doSave)
+    // Salvataggio di un nuovo ordine con recupero dell'id generato
     public void doSave(OrdineBean ordine) throws SQLException {
         String sql = "INSERT INTO Ordine (ID_Utente, Totale_ordine, Stato_ordine, Spedizione_Nome_Cognome, "
                    + "Spedizione_Via, Spedizione_Numero_civico, Spedizione_Cap, Spedizione_Citta, "
@@ -38,7 +39,6 @@ public class OrdineDAO {
 
             ps.executeUpdate();
 
-            // Recuperiamo l'ID generato automaticamente dal database
             try (ResultSet generatedKeys = ps.getGeneratedKeys()) {
                 if (generatedKeys.next()) {
      
@@ -50,7 +50,7 @@ public class OrdineDAO {
         }
     }
 
-    // 2. RECUPERA UN ORDINE DALLA CHIAVE PRIMARIA (doRetrieveByKey)
+    // Recupero di un ordine tramite chiave primaria
     public OrdineBean doRetrieveByKey(int idOrdine) throws SQLException {
         String sql = "SELECT * FROM Ordine WHERE ID_ordine = ?";
 
@@ -68,7 +68,7 @@ public class OrdineDAO {
         return null;
     }
 
-    // 3. RECUPERA TUTTI GLI ORDINI DI UN DETERMINATO UTENTE ORDINATI DALL'ULTIMO EFFETTUATO AL PIU' VECCHIO (doRetrieveByUtente)
+    // Recupero degli ordini di un utente
     public List<OrdineBean> doRetrieveByUtente(int idUtente) throws SQLException {
         List<OrdineBean> lista = new ArrayList<>();
         String sql = "SELECT * FROM Ordine WHERE ID_Utente = ? ORDER BY Data_ordine DESC";
@@ -87,7 +87,7 @@ public class OrdineDAO {
         return lista;
     }
 
-    // 4. MODIFICA STATO DELL'ORDINE (doUpdate)
+    // Aggiornamento dello stato di un ordine
     public void doUpdateStato(int idOrdine, String nuovoStato) throws SQLException {
         String sql = "UPDATE Ordine SET Stato_ordine = ? WHERE ID_ordine = ?";
 
@@ -101,7 +101,7 @@ public class OrdineDAO {
         }
     }
 
-    // 5. ELIMINA UN ORDINE (doDelete)
+    // Eliminazione di un ordine
     public void doDelete(int idOrdine) throws SQLException {
         String sql = "DELETE FROM Ordine WHERE ID_ordine = ?";
 
@@ -113,7 +113,7 @@ public class OrdineDAO {
         }
     }
     
-    // 6. RECUPERA TUTTI GLI ORDINI DEL PORTALE ORDINATI DAL PIÙ RECENTE (doRetrieveAll)
+    // Recupero di tutti gli ordini
     public List<OrdineBean> doRetrieveAll() throws SQLException {
         List<OrdineBean> lista = new ArrayList<>();
         String sql = "SELECT * FROM Ordine ORDER BY Data_ordine DESC";
@@ -129,7 +129,7 @@ public class OrdineDAO {
         return lista;
     }
     
-    // 7. RECUPERA GLI ORDINI IN UN DETERMINATO INTERVALLO DI DATE (doRetrieveByDates)
+    // Recupero ordini in un intervallo di date
     public List<OrdineBean> doRetrieveByDates(String dataInizio, String dataFine) throws SQLException {
         List<OrdineBean> lista = new ArrayList<>();
         
@@ -150,7 +150,7 @@ public class OrdineDAO {
         return lista;
     }
     
-    // 8. RECUPERA GLI ORDINI DI UN SINGOLO UTENTE IN UN INTERVALLO DI DATE (doRetrieveByUtenteAndDates)
+    // Recupero ordini di un utente in un intervallo di date
     public List<OrdineBean> doRetrieveByUtenteAndDates(int idUtente, String dataInizio, String dataFine) throws SQLException {
         List<OrdineBean> lista = new ArrayList<>();
         String sql = "SELECT * FROM Ordine WHERE ID_Utente = ? AND Data_ordine BETWEEN ? AND ? ORDER BY Data_ordine DESC";
@@ -171,7 +171,7 @@ public class OrdineDAO {
         return lista;
     }
     
-    // 9. RECUPERA TUTTI GLI ORDINI DI UN DETERMINATO CLIENTE (doRetrieveByClienteAdmin)
+    // Recupero ordini di un cliente per uso amministrativo
     public List<OrdineBean> doRetrieveByClienteAdmin(int idUtente) throws SQLException {
         List<OrdineBean> lista = new ArrayList<>();
         String sql = "SELECT * FROM Ordine WHERE ID_Utente = ? ORDER BY Data_ordine DESC";
@@ -190,7 +190,7 @@ public class OrdineDAO {
         return lista;
     }
 
-    // Metodo interno di utility per il mapping ResultSet -> Bean
+    // Mapping di una riga del ResultSet in un bean
     private OrdineBean mapResultSetToBean(ResultSet rs) throws SQLException {
         OrdineBean o = new OrdineBean();
         o.setIdOrdine(rs.getInt("ID_ordine"));

@@ -1,5 +1,6 @@
 @charset "UTF-8";
 
+/* Header principale e layout sticky */
 .main-admin-header {
 	background-color: var(--bg-secondary);
 	color: var(--text-light);
@@ -24,6 +25,7 @@
     box-sizing: border-box;
 }
 
+/* Stili del logo e brand */
 .admin-brand a {
     display: flex;
     align-items: center;
@@ -47,6 +49,7 @@
     color: #D4AF37; 
 }
 
+/* Menu di navigazione admin */
 .admin-menu-links {
     list-style: none;
     display: flex;
@@ -68,6 +71,7 @@
     color: #e5b82e;
 }
 
+/* Pulsante logout */
 .btn-logout-admin {
     background-color: #d9534f;
     color: #ffffff !important; 
@@ -83,6 +87,7 @@
     background-color: #c9302c;
 }
 
+/* Responsive design per tablet e mobile */
 @media (max-width: 850px) {
   .main-admin-header {
     height: auto;

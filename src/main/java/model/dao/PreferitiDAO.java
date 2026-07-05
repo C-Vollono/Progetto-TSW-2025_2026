@@ -10,9 +10,10 @@ import model.bean.PreferitiBean;
 import model.bean.ProdottoBean;
 import util.ConPool;
 
+//DAO per la gestione dei prodotti preferiti
 public class PreferitiDAO {
 
-    // 1. AGGIUNGI AI PREFERITI (doSave)
+    // Aggiunta di un prodotto ai preferiti
     public void doSave(PreferitiBean preferito) throws SQLException {
 
         String sql = "INSERT INTO Preferiti (ID_Utente, ID_prodotto) VALUES (?, ?)";
@@ -27,7 +28,7 @@ public class PreferitiDAO {
         }
     }
 
-    // 2. RIMUOVI DAI PREFERITI (doDelete)
+    // Rimozione di un prodotto dai preferiti
     public void doDelete(int idUtente, int idProdotto) throws SQLException {
         String sql = "DELETE FROM Preferiti WHERE ID_Utente = ? AND ID_prodotto = ?";
 
@@ -41,7 +42,7 @@ public class PreferitiDAO {
         }
     }
 
-    // 3. RECUPERA TUTTI I PRODOTTI PREFERITI DI UN UTENTE
+    // Recupero dei prodotti preferiti di un utente
     public List<ProdottoBean> doRetrieveProdottiByUtente(int idUtente) throws SQLException {
         List<ProdottoBean> lista = new ArrayList<>();
         
@@ -74,7 +75,7 @@ public class PreferitiDAO {
         return lista;
     }
 
-    // 4. VERIFICA SE UN PRODOTTO È GIÀ NEI PREFERITI DI UN UTENTE
+    // Verifica se un prodotto è già nei preferiti
     public boolean isPreferito(int idUtente, int idProdotto) throws SQLException {
         String sql = "SELECT 1 FROM Preferiti WHERE ID_Utente = ? AND ID_prodotto = ?";
         

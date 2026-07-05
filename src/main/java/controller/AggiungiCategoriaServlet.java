@@ -14,13 +14,18 @@ import model.bean.MicrocategoriaBean;
 import model.dao.MacrocategoriaDAO;
 import model.dao.MicrocategoriaDAO;
 
+//Servlet per aggiungere macro o micro categorie
 @WebServlet("/Admin/AggiungiCategoria")
 public class AggiungiCategoriaServlet extends HttpServlet {
+	
     private static final long serialVersionUID = 1L;
+    
     private MacrocategoriaDAO macroDAO = new MacrocategoriaDAO();
     private MicrocategoriaDAO microDAO = new MicrocategoriaDAO();
 
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+    	
+    	// Uniformiamo encoding richiesta/risposta per gestire correttamente caratteri speciali
         request.setCharacterEncoding("UTF-8");
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
@@ -29,8 +34,10 @@ public class AggiungiCategoriaServlet extends HttpServlet {
         PrintWriter out = response.getWriter();
 
         try {
+        	// Gestione inserimento macro-categoria
             if ("macro".equalsIgnoreCase(target)) {
                 String nomeMacro = request.getParameter("nomeMacro");
+                
                 if (nomeMacro == null || nomeMacro.trim().isEmpty()) {
                     out.print("{\"success\": false, \"message\": \"Nome macro vuoto\"}");
                     return;
@@ -41,9 +48,10 @@ public class AggiungiCategoriaServlet extends HttpServlet {
                 macroDAO.doSave(macro);
                 
                 // Recuperiamo l'oggetto appena salvato per ottenere l'ID generato dal DB
-                // Nota: se non hai un doRetrieveByName, usiamo doRetrieveAll prendendo l'ultimo inserito o ottimizziamo
                 int idGenerato = 0;
+                
                 for(MacrocategoriaBean m : macroDAO.doRetrieveAll()) {
+                	
                     if(m.getNomeMacro().equalsIgnoreCase(nomeMacro.trim())) {
                         idGenerato = m.getIdMacro();
                     }
@@ -51,6 +59,7 @@ public class AggiungiCategoriaServlet extends HttpServlet {
                 
                 out.print("{\"success\": true, \"idMacro\": " + idGenerato + ", \"nomeMacro\": \"" + nomeMacro.trim() + "\"}");
                 
+              //Gestione inserimento micro-categoria  
             } else if ("micro".equalsIgnoreCase(target)) {
                 String nomeMicro = request.getParameter("nomeMicro");
                 String idMacroParam = request.getParameter("idMacro");

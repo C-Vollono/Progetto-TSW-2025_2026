@@ -18,10 +18,12 @@ import model.dao.MacrocategoriaDAO;
 import model.dao.MicrocategoriaDAO;
 import model.dao.RecensioneDAO;
 
-
+//Servlet per catalogo prodotti (lista + dettaglio)
 @WebServlet("/Catalogo")
 public class CatalogoServlet extends HttpServlet {
+	
     private static final long serialVersionUID = 1L;
+    
     private ProdottoDAO prodottoDAO;
     private MacrocategoriaDAO macrocategoriaDAO;
     private MicrocategoriaDAO microcategoriaDAO;
@@ -42,6 +44,7 @@ public class CatalogoServlet extends HttpServlet {
         String idParam = request.getParameter("id");
 
         try {
+        	// Se è presente l'id, mostriamo la pagina di dettaglio prodotto
             if (idParam != null && !idParam.trim().isEmpty()) {
                 int id = Integer.parseInt(idParam);
                 ProdottoBean prodotto = prodottoDAO.doRetrieveByKey(id);
@@ -53,13 +56,16 @@ public class CatalogoServlet extends HttpServlet {
                     
                     request.setAttribute("prodottoDettaglio", prodotto);
                     request.getRequestDispatcher("/jsp/prodotto.jsp").forward(request, response);
+                    
                 } else {
                     HttpSession session = request.getSession();
                     session.setAttribute("messaggioErrore", "Lo strumento richiesto non è presente a catalogo.");
                     response.sendRedirect(request.getContextPath() + "/Catalogo");
                 }
+                
+            // Altrimenti gestiamo il catalogo generale con filtri
             } else {
-                //CATALOGO GENERALE CON DOPPIO FILTRO ID
+                
                 String categoria = request.getParameter("categoria");
                 String microcategoria = request.getParameter("microcategoria");
                 String marca = request.getParameter("marca");
@@ -74,10 +80,8 @@ public class CatalogoServlet extends HttpServlet {
                 if (searchQuery == null) searchQuery = "";
                 if (ordina == null) ordina = "rilevanza";
 
-                //Chiamata al DAO con i filtri per ID
                 List<ProdottoBean> listaProdotti = prodottoDAO.doRetrieveByFilters(categoria, microcategoria, marca, prezzoRange, searchQuery, ordina, false);
                 
-                //Carichiamo dinamicamente tutte le Macrocategorie dal DB per la sidebar
                 List<MacrocategoriaBean> tutteLeMacro = macrocategoriaDAO.doRetrieveAll();
                 request.setAttribute("tutteLeMacro", tutteLeMacro);
 
@@ -90,6 +94,7 @@ public class CatalogoServlet extends HttpServlet {
                     request.setAttribute("microDiQuestaMacro", microDiQuestaMacro);
                 }
                 
+                // Set dei filtri selezionati per ripopolare la UI
                 request.setAttribute("selCategoria", categoria);
                 request.setAttribute("selMicrocategoria", microcategoria);
                 request.setAttribute("selMarca", marca);

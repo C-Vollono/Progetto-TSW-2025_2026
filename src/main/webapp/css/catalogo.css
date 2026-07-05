@@ -229,7 +229,7 @@ body main.main-catalogo {
 /* BOX IMMAGINE PRODOTTO */
 .product-image {
     width: 100%;
-    height: 220px;           /* altezza fissa del box */
+    height: 220px;          
     overflow: hidden;
     display: flex;
     align-items: center;
@@ -240,7 +240,7 @@ body main.main-catalogo {
 .product-image img {
     width: 100%;
     height: 100%;
-    object-fit: cover;       /* riempie il box, tagliando i bordi se necessario */
+    object-fit: cover;     
     display: block;
 }
 
