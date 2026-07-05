@@ -1,6 +1,6 @@
 @charset "UTF-8";
 
-
+/* Contenitore principale della pagina ticket */
 .ticket-page-container {
     max-width: 1200px;
     margin: 40px auto;
@@ -205,6 +205,7 @@
     color: #000;
 }
 
+/* Badge di stato e relative varianti */
 .status-badge {
     display: inline-block;
     padding: 5px 12px;
@@ -244,7 +245,7 @@
     color: #383d41;
     border-color: #d6d8db;
 }
-    
+
 .pratica-section {
     margin-top: 25px;
     padding-top: 20px;
@@ -272,7 +273,7 @@
 .value-pre-wrap {
     white-space: pre-wrap;
 }
-
+/* responsive design*/
 @media (max-width: 768px) {
   .ticket-page-container,
   .ticket-main-box,

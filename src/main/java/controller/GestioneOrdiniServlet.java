@@ -16,6 +16,7 @@ import model.dao.OrdineDAO;
 import model.dao.DettagliOrdineDAO;
 import model.bean.DettaglioOrdineBean;
 
+//Servlet admin per visualizzare, filtrare e aggiornare gli ordini
 @WebServlet("/Admin/GestioneOrdini")
 public class GestioneOrdiniServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
@@ -32,7 +33,7 @@ public class GestioneOrdiniServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response) 
             throws ServletException, IOException {
         
-        // 1. Verifica Sicurezza Admin
+        // Verifica Sicurezza Admin
         HttpSession session = request.getSession(false);
         UtenteBean utente = (session != null) ? (UtenteBean) session.getAttribute("utenteLoggato") : null;
         if (utente == null || !utente.isIsAdmin()) {
@@ -42,7 +43,7 @@ public class GestioneOrdiniServlet extends HttpServlet {
 
         String action = request.getParameter("action");
 
-
+        // Visualizzazione dettagli di un singolo ordine
         if ("dettagli".equals(action)) {
             try {
                 int idOrdine = Integer.parseInt(request.getParameter("idOrdine"));
@@ -78,6 +79,7 @@ public class GestioneOrdiniServlet extends HttpServlet {
         List<OrdineBean> listaOrdini = new ArrayList<>();
         boolean filtroAttivo = false;
         
+        // Gestione dei filtri nella lista ordini
         try {
             boolean haDate = (dataInizio != null && !dataInizio.trim().isEmpty() && dataFine != null && !dataFine.trim().isEmpty());
             boolean haCliente = (filtroCliente != null && !filtroCliente.trim().isEmpty());
@@ -132,6 +134,7 @@ public class GestioneOrdiniServlet extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response) 
             throws ServletException, IOException {
         
+    	// Controllo accesso admin e gestione aggiornamento stato ordine
         HttpSession session = request.getSession(false);
         UtenteBean utente = (session != null) ? (UtenteBean) session.getAttribute("utenteLoggato") : null;
         if (utente == null || !utente.isIsAdmin()) {

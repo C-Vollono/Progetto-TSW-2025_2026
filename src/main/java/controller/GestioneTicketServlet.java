@@ -14,7 +14,7 @@ import model.bean.TicketBean;
 import model.bean.UtenteBean;
 import model.dao.TicketDAO;
 
-
+//Servlet admin per gestione e visualizzazione ticket
 @WebServlet("/Admin/GestioneTicket")
 public class GestioneTicketServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
@@ -31,6 +31,7 @@ public class GestioneTicketServlet extends HttpServlet {
         
         HttpSession session = request.getSession(false);
         
+        // Controllo accesso admin
         if (session == null || session.getAttribute("utenteLoggato") == null) {
             response.sendRedirect(request.getContextPath() + "/Login");
             return;
@@ -46,6 +47,7 @@ public class GestioneTicketServlet extends HttpServlet {
             action = "list"; 
         }
 
+        // Smistamento delle operazioni principali sui ticket
         try {
             switch (action) {
                 case "list":
@@ -72,6 +74,7 @@ public class GestioneTicketServlet extends HttpServlet {
         doGet(request, response);
     }
 
+    // Recupero lista completa dei ticket
     private void listTickets(HttpServletRequest request, HttpServletResponse response) 
             throws SQLException, ServletException, IOException {
         
@@ -81,6 +84,7 @@ public class GestioneTicketServlet extends HttpServlet {
         request.getRequestDispatcher("/jsp/admin/ticket_admin.jsp").forward(request, response);
     }
 
+    // Visualizzazione dettaglio di un ticket
     private void viewTicket(HttpServletRequest request, HttpServletResponse response) 
             throws SQLException, ServletException, IOException {
         
@@ -90,16 +94,14 @@ public class GestioneTicketServlet extends HttpServlet {
         if (ticket != null) {
             request.setAttribute("ticket", ticket);
          
-           
-            
-           
+       
             request.getRequestDispatcher("/jsp/admin/dettagliTicket.jsp").forward(request, response);
         } else {
             response.sendRedirect(request.getContextPath() + "/Admin/GestioneTicket?action=list");
         }
     }
 
-
+    // Aggiornamento stato del ticket
     private void updateTicketStatus(HttpServletRequest request, HttpServletResponse response) 
             throws SQLException, IOException {
         

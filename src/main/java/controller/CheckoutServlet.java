@@ -17,6 +17,7 @@ import model.bean.DatiPagamentoBean;
 import model.dao.DatiSpedizioneDAO;
 import model.dao.DatiPagamentoDAO;
 
+//Servlet per gestire l'accesso alla pagina di checkout
 @WebServlet("/Checkout")
 public class CheckoutServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
@@ -42,7 +43,7 @@ public class CheckoutServlet extends HttpServlet {
         
         HttpSession session = request.getSession(false);
         
-        // 1. CONTROLLO LOGIN
+        // CONTROLLO LOGIN
         UtenteBean utente = (session != null) ? (UtenteBean) session.getAttribute("utenteLoggato") : null;
         
         if (utente == null) {
@@ -55,7 +56,7 @@ public class CheckoutServlet extends HttpServlet {
             return;
         }
 
-        // 2. CONTROLLO CARRELLO
+        // CONTROLLO CARRELLO
         model.Carrello carrello = (session != null) ? (model.Carrello) session.getAttribute("carrello") : null;
         if (carrello == null || carrello.getElementi().isEmpty()) {
             response.sendRedirect(request.getContextPath() + "/Carrello");
@@ -63,7 +64,7 @@ public class CheckoutServlet extends HttpServlet {
         }
 
         try {
-            // 3. RECUPERO DATI E INOLTRO ALLA PAGINA COMMON
+            // RECUPERO DATI E INOLTRO ALLA PAGINA COMMON
             List<DatiSpedizioneBean> listaSpedizioni = spedizioneDAO.doRetrieveByUtente(utente.getIdUtente()); 
             List<DatiPagamentoBean> listaPagamenti = pagamentoDAO.doRetrieveByUtente(utente.getIdUtente()); 
 

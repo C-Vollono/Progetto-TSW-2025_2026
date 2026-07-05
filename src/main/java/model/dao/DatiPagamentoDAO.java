@@ -9,9 +9,10 @@ import java.util.List;
 import model.bean.DatiPagamentoBean;
 import util.ConPool;
 
+//DAO per operazioni CRUD sui dati di pagamento
 public class DatiPagamentoDAO {
 
-    // 1. SALVA NUOVO METODO DI PAGAMENTO (doSave)
+	// Salvataggio di un nuovo metodo di pagamento
     public void doSave(DatiPagamentoBean pagamento) throws SQLException {
         String sql = "INSERT INTO Dati_pagamento (ID_Utente, Circuito_carta, Numero_carta_oscurato, Scadenza_carta, Intestatario) VALUES (?, ?, ?, ?, ?)";
 
@@ -28,7 +29,7 @@ public class DatiPagamentoDAO {
         }
     }
 
-    // 2. RECUPERA CARTA PER ID CHIAVE PRIMARIA (ID_pagamento)
+    // Recupero di un metodo di pagamento tramite chiave primaria
     public DatiPagamentoBean doRetrieveByKey(int idPagamento) throws SQLException {
         String sql = "SELECT * FROM Dati_pagamento WHERE ID_pagamento = ?";
 
@@ -46,7 +47,7 @@ public class DatiPagamentoDAO {
         return null;
     }
 
-    // 3. RECUPERA TUTTE LE CARTE SALVATE DA UN DETERMINATO UTENTE
+    // Recupero di tutti i metodi di pagamento associati a un utente
     public List<DatiPagamentoBean> doRetrieveByUtente(int idUtente) throws SQLException {
         List<DatiPagamentoBean> lista = new ArrayList<>();
         String sql = "SELECT * FROM Dati_pagamento WHERE ID_Utente = ?";
@@ -65,7 +66,7 @@ public class DatiPagamentoDAO {
         return lista;
     }
 
-    // 4. MODIFICA CARTA (doUpdate)
+    // Aggiornamento di un metodo di pagamento esistente
     public void doUpdate(DatiPagamentoBean pagamento) throws SQLException {
         String sql = "UPDATE Dati_pagamento SET ID_Utente = ?, Circuito_carta = ?, Numero_carta_oscurato = ?, Scadenza_carta = ?, Intestatario = ? WHERE ID_pagamento = ?";
 
@@ -83,7 +84,7 @@ public class DatiPagamentoDAO {
         }
     }
 
-    // 5. ELIMINA CARTA SALVATA (doDelete)
+    // Eliminazione di un metodo di pagamento
     public void doDelete(int idPagamento) throws SQLException {
         String sql = "DELETE FROM Dati_pagamento WHERE ID_pagamento = ?";
 
@@ -95,7 +96,7 @@ public class DatiPagamentoDAO {
         }
     }
 
-    // Metodo interno di utility per il mapping ResultSet -> Bean
+    // Mapping di una riga del ResultSet in un bean
     private DatiPagamentoBean mapResultSetToBean(ResultSet rs) throws SQLException {
         DatiPagamentoBean p = new DatiPagamentoBean();
         p.setIdPagamento(rs.getInt("ID_pagamento"));

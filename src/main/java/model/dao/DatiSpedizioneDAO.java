@@ -9,9 +9,10 @@ import java.util.List;
 import model.bean.DatiSpedizioneBean;
 import util.ConPool;
 
+//DAO per operazioni CRUD sui dati di spedizione
 public class DatiSpedizioneDAO {
 
-    // 1. INSERISCI NUOVO INDIRIZZO (doSave)
+	// Salvataggio di un nuovo indirizzo
     public void doSave(DatiSpedizioneBean spedizione) throws SQLException {
         String sql = "INSERT INTO Dati_spedizione (ID_Utente, Telefono, Numero_civico, Via, Cap, Citta, Provincia) VALUES (?, ?, ?, ?, ?, ?, ?)";
 
@@ -30,7 +31,7 @@ public class DatiSpedizioneDAO {
         }
     }
 
-    // 2. RECUPERA SINGOLO INDIRIZZO DALLA CHIAVE PRIMARIA (ID_spedizione)
+    // Recupero di un indirizzo tramite chiave primaria)
     public DatiSpedizioneBean doRetrieveByKey(int idSpedizione) throws SQLException {
         String sql = "SELECT * FROM Dati_spedizione WHERE ID_spedizione = ?";
 
@@ -48,7 +49,7 @@ public class DatiSpedizioneDAO {
         return null;
     }
 
-    // 3. FONDAMENTALE: RECUPERA TUTTI GLI INDIRIZZI DI UN DETERMINATO UTENTE
+    // Recupero di tutti gli indirizzi associati a un utente
     public List<DatiSpedizioneBean> doRetrieveByUtente(int idUtente) throws SQLException {
         List<DatiSpedizioneBean> lista = new ArrayList<>();
         String sql = "SELECT * FROM Dati_spedizione WHERE ID_Utente = ?";
@@ -67,7 +68,7 @@ public class DatiSpedizioneDAO {
         return lista;
     }
 
-    // 4. MODIFICA UN INDIRIZZO (doUpdate)
+    // Aggiornamento di un indirizzo esistente
     public void doUpdate(DatiSpedizioneBean spedizione) throws SQLException {
         String sql = "UPDATE Dati_spedizione SET ID_Utente = ?, Telefono = ?, Numero_civico = ?, Via = ?, Cap = ?, Citta = ?, Provincia = ? WHERE ID_spedizione = ?";
 
@@ -87,7 +88,7 @@ public class DatiSpedizioneDAO {
         }
     }
 
-    // 5. ELIMINA UN INDIRIZZO (doDelete)
+    // Eliminazione di un indirizzo
     public void doDelete(int idSpedizione) throws SQLException {
         String sql = "DELETE FROM Dati_spedizione WHERE ID_spedizione = ?";
 
@@ -99,7 +100,7 @@ public class DatiSpedizioneDAO {
         }
     }
 
-    // Metodo interno di utility per il mapping ResultSet -> Bean
+    // Mapping di una riga del ResultSet in un bean
     private DatiSpedizioneBean mapResultSetToBean(ResultSet rs) throws SQLException {
         DatiSpedizioneBean s = new DatiSpedizioneBean();
         s.setIdSpedizione(rs.getInt("ID_spedizione"));

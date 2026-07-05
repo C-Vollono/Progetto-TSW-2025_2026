@@ -9,11 +9,12 @@ import java.util.List;
 import model.bean.ProdottoBean;
 import util.ConPool;
 
+//DAO per la gestione dei prodotti
 public class ProdottoDAO {
 
     private static final int IVA_DEFAULT = 22;
 
-    // 1. RECUPERA TUTTI I PRODOTTI (Escludendo quelli con Quantità = 0 per il catalogo principale)
+    // Recupero di tutti i prodotti disponibili nel catalogo
     public List<ProdottoBean> doRetrieveAll() throws SQLException {
         List<ProdottoBean> lista = new ArrayList<>();
 
@@ -30,7 +31,7 @@ public class ProdottoDAO {
         return lista;
     }
 
-    // 2. RECUPERA UN PRODOTTO DALLA CHIAVE PRIMARIA 
+    // Recupero di un prodotto tramite chiave primaria
     public ProdottoBean doRetrieveByKey(int idProdotto) throws SQLException {
         String sql = "SELECT * FROM Prodotto WHERE ID_prodotto = ?";
 
@@ -48,7 +49,7 @@ public class ProdottoDAO {
         return null;
     }
 
-    // 3. INSERISCE UN NUOVO PRODOTTO (doSave)
+    // Salvataggio di un nuovo prodotto
     public void doSave(ProdottoBean prodotto) throws SQLException {
         String sql = "INSERT INTO Prodotto (Marca, Modello, Tipo, Quantita, Descrizione, Prezzo, ID_micro, Url_Immagine) "
                    + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
@@ -69,7 +70,7 @@ public class ProdottoDAO {
         }
     }
 
-    // 4. MODIFICA UN PRODOTTO ESISTENTE (doUpdate)
+    // Aggiornamento di un prodotto esistente
     public void doUpdate(ProdottoBean prodotto) throws SQLException {
         String sql = "UPDATE Prodotto SET Marca = ?, Modello = ?, Tipo = ?, Quantita = ?, "
                    + "Descrizione = ?, Prezzo = ?, ID_micro = ?, Url_Immagine = ? "
@@ -92,18 +93,16 @@ public class ProdottoDAO {
         }
     }
 
-    // 5. ELIMINA FISICAMENTE SE ISOLATO O PORTA A 0 LA QUANTITÀ SE COLLEGATO
+    // Eliminazione logica o fisica del prodotto in base ai collegamenti esistenti
     public void doDelete(int idProdotto) throws SQLException {
-        // Query per verificare se il prodotto è collegato ad altre tabelle
+
         String sqlCheckLegami = "SELECT " +
                 "(SELECT COUNT(*) FROM Dettaglio_Ordine WHERE ID_prodotto = ?) + " +
                 "(SELECT COUNT(*) FROM Recensione WHERE ID_prodotto = ?) + " +
                 "(SELECT COUNT(*) FROM Preferiti WHERE ID_prodotto = ?) AS TotaleLegami";
 
-        // Caso A: Soft Delete (il prodotto ha uno storico -> portiamo la quantità a 0)
         String sqlSoftDelete = "UPDATE Prodotto SET Quantita = 0 WHERE ID_prodotto = ?";
 
-        // Caso B: Hard Delete (il prodotto è isolato -> cancellazione fisica e pulizia orfani)
         String sqlGetIds = "SELECT p.ID_micro, m.ID_macro FROM Prodotto p " +
                            "JOIN Microcategoria m ON p.ID_micro = m.ID_micro WHERE p.ID_prodotto = ?";
         String sqlDeleteProdotto = "DELETE FROM Prodotto WHERE ID_prodotto = ?";
@@ -128,15 +127,15 @@ public class ProdottoDAO {
                     }
                 }
             }
-
+            // Se esiste uno storico, il prodotto viene solo nascosto dal catalogo
             if (totaleLegami > 0) {
-                // IL PRODOTTO HA STORICO: Lo nascondiamo azzerando la quantità
+
                 try (PreparedStatement psSoft = con.prepareStatement(sqlSoftDelete)) {
                     psSoft.setInt(1, idProdotto);
                     psSoft.executeUpdate();
                 }
             } else {
-                // IL PRODOTTO È ISOLATO: Rimozione fisica dal DB e controllo categorie
+
                 int idMicro = -1;
                 int idMacro = -1;
 
@@ -149,15 +148,14 @@ public class ProdottoDAO {
                         }
                     }
                 }
-
+                // Se il prodotto è isolato, viene eliminato e si controllano eventuali categorie orfane
                 if (idMicro != -1) {
-                    // 1. Cancella il prodotto
+
                     try (PreparedStatement psDelProd = con.prepareStatement(sqlDeleteProdotto)) {
                         psDelProd.setInt(1, idProdotto);
                         psDelProd.executeUpdate();
                     }
 
-                    // 2. Controlla se la Microcategoria è rimasta vuota
                     boolean microEliminata = false;
                     try (PreparedStatement psCountMicro = con.prepareStatement(sqlCountMicro)) {
                         psCountMicro.setInt(1, idMicro);
@@ -172,7 +170,6 @@ public class ProdottoDAO {
                         }
                     }
 
-                    // 3. Controlla se la Macrocategoria è rimasta vuota
                     if (microEliminata) {
                         try (PreparedStatement psCountMacro = con.prepareStatement(sqlCountMacro)) {
                             psCountMacro.setInt(1, idMacro);
@@ -201,7 +198,7 @@ public class ProdottoDAO {
         }
     }
 
-    // 6. SCALA LA QUANTITÀ IN MAGAZZINO DOPO UN ACQUISTO
+    // Aggiornamento della quantità disponibile dopo un acquisto
     public void doUpdateQuantita(int idProdotto, int quantitaAcquistata, Connection con) throws SQLException {
         String sql = "UPDATE Prodotto SET Quantita = Quantita - ? WHERE ID_prodotto = ?";
         
@@ -212,7 +209,7 @@ public class ProdottoDAO {
         }
     }
 
-    // 7. RECUPERA PRODOTTI DI UNA SPECIFICA MICROCATEGORIA (Filtrando quelli attivi)
+    // Recupero dei prodotti di una specifica microcategoria
     public List<ProdottoBean> doRetrieveByMicrocategoria(int idMicro) throws SQLException {
         List<ProdottoBean> lista = new ArrayList<>();
         String sql = "SELECT * FROM Prodotto WHERE ID_micro = ? AND Quantita > 0";
@@ -231,7 +228,7 @@ public class ProdottoDAO {
         return lista;
     }
 
-    // 8. RECUPERA 3 PRODOTTI CASUALI PER L'HERO DELLA HOMEPAGE
+    // Recupero di prodotti casuali da mostrare in evidenza
     public List<ProdottoBean> doRetrieveInEvidenza() throws SQLException {
         List<ProdottoBean> lista = new ArrayList<>();
         String sql = "SELECT * FROM Prodotto WHERE Quantita > 0 ORDER BY RAND() LIMIT 3";
@@ -247,7 +244,7 @@ public class ProdottoDAO {
         return lista;
     }
 
-    // 9. RECUPERA I PRODOTTI PER I SUGGERIMENTI DI RICERCA (LIVE SEARCH AJAX)
+    // Recupero dei prodotti per i suggerimenti di ricerca
     public List<ProdottoBean> doRetrieveBySearch(String query) throws SQLException {
         List<ProdottoBean> lista = new ArrayList<>();
         String sql = "SELECT * FROM Prodotto WHERE (CONCAT(Marca, ' ', Modello) LIKE ? OR CONCAT(Modello, ' ', Marca) LIKE ?) AND Quantita > 0 LIMIT 5";
@@ -268,7 +265,7 @@ public class ProdottoDAO {
         return lista;
     }
     
- // 10. RECUPERA I PRODOTTI FILTRATI (Accetta ora includeEsauriti per differenziare l'uso lato Client o Admin)
+    // Recupero dei prodotti filtrati per catalogo o area admin
     public List<ProdottoBean> doRetrieveByFilters(String macroIdParam, String microIdParam, String marca, String prezzoRange, String searchQuery, String ordina, boolean includeEsauriti) throws SQLException {
         List<ProdottoBean> lista = new ArrayList<>();
      
@@ -340,8 +337,9 @@ public class ProdottoDAO {
             }
         }
         return lista;
-    }    
-    // 11. RECUPERA TUTTE LE MARCHE (Solo dei prodotti visibili nel catalogo)
+    }  
+    
+    // Recupero di tutte le marche disponibili nel catalogo
     public List<String> doRetrieveAllMarche() throws SQLException {
         List<String> marche = new ArrayList<>();
         String sql = "SELECT DISTINCT Marca FROM Prodotto WHERE Quantita > 0 ORDER BY Marca ASC";
@@ -357,7 +355,7 @@ public class ProdottoDAO {
         return marche;
     }
 
-    // Metodo interno di utility per il mapping ResultSet -> Bean
+    // Mapping di una riga del ResultSet in un bean
     private ProdottoBean mapResultSetToBean(ResultSet rs) throws SQLException {
         ProdottoBean p = new ProdottoBean();
         p.setIdProdotto(rs.getInt("ID_prodotto"));
