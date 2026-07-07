@@ -23,6 +23,7 @@ import model.dao.DatiSpedizioneDAO;
 import model.dao.DatiPagamentoDAO;
 import util.ConPool;
 
+//Servlet che conferma l’ordine e lo registra nel DB
 @WebServlet("/ConfermaOrdine")
 public class ConfermaOrdineServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
@@ -33,7 +34,7 @@ public class ConfermaOrdineServlet extends HttpServlet {
             
         HttpSession session = request.getSession(false);
             
-        // 1. VERIFICA UTENTE LOGGATO
+        // VERIFICA UTENTE LOGGATO
         UtenteBean utente = (session != null) ? (UtenteBean) session.getAttribute("utenteLoggato") : null;
         if (utente == null) {
             if (session == null) {
@@ -44,7 +45,7 @@ public class ConfermaOrdineServlet extends HttpServlet {
             return;
         }
 
-        // 2. VERIFICA STATO DEL CARRELLO
+        // VERIFICA STATO DEL CARRELLO
         Carrello carrello = (session != null) ? (Carrello) session.getAttribute("carrello") : null;
         if (carrello == null || carrello.getElementi().isEmpty()) {
             session.setAttribute("messaggioErrore", "Il tuo carrello è vuoto. Impossibile procedere.");
@@ -52,7 +53,7 @@ public class ConfermaOrdineServlet extends HttpServlet {
             return;
         }
 
-        // 3. RECUPERO DATI DAL FORM DEL CHECKOUT
+        // RECUPERO DATI DAL FORM DEL CHECKOUT
         String nomeCognome = utente.getNome() + " " + utente.getCognome();
         String via = "", civico = "", cap = "", citta = "", provincia = "", telefono = "";
         String circuito = "", cartaOscurata = "";
@@ -78,7 +79,9 @@ public class ConfermaOrdineServlet extends HttpServlet {
                 nuovoInd.setCap(cap);
                 nuovoInd.setTelefono(telefono);
                 spedizioneDAO.doSave(nuovoInd);
+                
             } else {
+            	
                 // Recupera i dati dell'indirizzo selezionato dal DB
                 DatiSpedizioneBean indEsistente = spedizioneDAO.doRetrieveByKey(Integer.parseInt(idSpedizione));
                 via = indEsistente.getVia();
@@ -123,7 +126,8 @@ public class ConfermaOrdineServlet extends HttpServlet {
         try {
             con = ConPool.getConnection();
             con.setAutoCommit(false); 
-
+            
+            // Inserimento ordine principale e recupero dell'id generato
             String sqlOrdine = "INSERT INTO Ordine (ID_Utente, Totale_ordine, Stato_ordine, Spedizione_Nome_Cognome, "
                            + "Spedizione_Via, Spedizione_Numero_civico, Spedizione_Cap, Spedizione_Citta, "
                            + "Spedizione_Provincia, Spedizione_Telefono, Pagamento_Circuito, Pagamento_Numero_Carta_Oscurato) "
@@ -133,7 +137,7 @@ public class ConfermaOrdineServlet extends HttpServlet {
             try (PreparedStatement psO = con.prepareStatement(sqlOrdine, Statement.RETURN_GENERATED_KEYS)) {
                 psO.setInt(1, utente.getIdUtente());
                 psO.setDouble(2, carrello.getPrezzoTotale());
-                psO.setString(3, "In elaborazione"); // Stato iniziale più professionale
+                psO.setString(3, "In elaborazione");
                 psO.setString(4, nomeCognome);
                 psO.setString(5, via);
                 psO.setString(6, civico);
@@ -155,7 +159,8 @@ public class ConfermaOrdineServlet extends HttpServlet {
             if (idOrdineGenerato == -1) {
                 throw new SQLException("Errore critico: Impossibile generare la chiave primaria per l'Ordine.");
             }
-
+            
+            // Inserimento dettagli ordine e aggiornamento stock in transazione
             String sqlDettaglio = "INSERT INTO Dettaglio_Ordine (ID_ordine, ID_prodotto, Quantita, Prezzo_unitario_storico, Iva_storicizzata) VALUES (?, ?, ?, ?, ?)";
             String sqlUpdateStock = "UPDATE Prodotto SET Quantita = Quantita - ? WHERE ID_prodotto = ? AND Quantita >= ?";
 
@@ -197,7 +202,7 @@ public class ConfermaOrdineServlet extends HttpServlet {
             session.setAttribute("ricevuta_metodo", circuito + " " + cartaOscurata);
             session.setAttribute("ricevuta_elementi", new java.util.HashMap<>(carrello.getElementi())); // Copia gli elementi
 
-            // 5. SVUOTAMENTO CARRELLO E REDIRECT (Pattern PRG)
+            // SVUOTAMENTO CARRELLO E REDIRECT
             session.removeAttribute("carrello");
             session.setAttribute("messaggioSuccesso", "Complimenti! Il tuo ordine è stato registrato con successo. ID Ordine: #" + idOrdineGenerato);
             

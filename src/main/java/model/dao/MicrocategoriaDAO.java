@@ -9,9 +9,10 @@ import java.util.List;
 import model.bean.MicrocategoriaBean;
 import util.ConPool;
 
+//DAO per la gestione delle microcategorie
 public class MicrocategoriaDAO {
 
-	// 1. INSERISCI UN RECORD DI MICROCATEGORIA (doSave)
+    // Salvataggio di una nuova microcategoria
     public void doSave(MicrocategoriaBean micro) throws SQLException {
         String sql = "INSERT INTO Microcategoria (Nome_micro, ID_macro) VALUES (?, ?)";
         try (Connection con = ConPool.getConnection();
@@ -22,7 +23,7 @@ public class MicrocategoriaDAO {
         }
     }
 
-    // 2. RECUPERA UNA MICROCATEGORIA IN BASE ALLA CHIAVE (doRetrieveByKey)
+    // Recupero di una microcategoria tramite chiave primaria
     public MicrocategoriaBean doRetrieveByKey(int idMicro) throws SQLException {
         String sql = "SELECT * FROM Microcategoria WHERE ID_micro = ?";
         try (Connection con = ConPool.getConnection();
@@ -37,7 +38,7 @@ public class MicrocategoriaDAO {
         return null;
     }
 
-    // 3. ESTRARRE MICROCATECORIE IN BASE ALLE MACROCATEGORIE (doRetrieveByMacro) 
+    // Recupero delle microcategorie associate a una macrocategoria 
     public List<MicrocategoriaBean> doRetrieveByMacro(int idMacro) throws SQLException {
         List<MicrocategoriaBean> lista = new ArrayList<>();
         String sql = "SELECT * FROM Microcategoria WHERE ID_macro = ?";
@@ -53,7 +54,7 @@ public class MicrocategoriaDAO {
         return lista;
     }
     
-    // 4. RESTITUISCE TUTTE LE MICROCATEGORIE (doRetrieveAll)
+    // Recupero di tutte le microcategorie
     public List<MicrocategoriaBean> doRetrieveAll() throws SQLException {
         List<MicrocategoriaBean> lista = new ArrayList<>();
         String sql = "SELECT * FROM Microcategoria";
@@ -67,7 +68,7 @@ public class MicrocategoriaDAO {
         return lista;
     }
     
-    // 5. MODIFICA UNA MICROCATEGORIA PER CHIAVE (doUpdate)
+    // Aggiornamento di una microcategoria
     public void doUpdate(MicrocategoriaBean micro) throws SQLException {
         String sql = "UPDATE Microcategoria SET Nome_micro = ?, ID_macro = ? WHERE ID_micro = ?";
         try (Connection con = ConPool.getConnection();
@@ -79,7 +80,7 @@ public class MicrocategoriaDAO {
         }
     }
     
-    // 6. ELIMINA UNA MICROCATEGORIA PER LA CHIAVE (doDelete)
+    // Eliminazione di una microcategoria
     public void doDelete(int idMicro) throws SQLException {
         String sql = "DELETE FROM Microcategoria WHERE ID_micro = ?";
         try (Connection con = ConPool.getConnection();
@@ -89,7 +90,7 @@ public class MicrocategoriaDAO {
         }
     }
     
-    // Metodo interno di utility per il mapping ResultSet -> Bean
+    // Mapping di una riga del ResultSet in un bean
     private MicrocategoriaBean mapResultSetToBean(ResultSet rs) throws SQLException {
         MicrocategoriaBean m = new MicrocategoriaBean();
         m.setIdMicro(rs.getInt("ID_micro"));

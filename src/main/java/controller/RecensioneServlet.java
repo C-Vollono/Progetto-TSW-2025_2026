@@ -13,6 +13,7 @@ import model.bean.RecensioneBean;
 import model.bean.UtenteBean;
 import model.dao.RecensioneDAO;
 
+//Servlet per inserimento recensioni prodotto
 @WebServlet("/Recensione")
 public class RecensioneServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;

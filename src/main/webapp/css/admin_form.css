@@ -1,5 +1,6 @@
 @charset "UTF-8";
 
+/* Contenitore principale form */
 .admin-form-container-v2 {
     max-width: 1000px;
     margin: 40px auto;
@@ -7,6 +8,7 @@
     font-family: Arial, sans-serif;
 }
 
+/* Header del form */
 .form-title-wrapper {
     margin-bottom: 30px;
     border-bottom: 2px solid #eaeaea;
@@ -25,6 +27,7 @@
     font-size: 1rem;
 }
 
+/* Layout colonne form */
 .main-form-layout {
     display: flex;
     flex-direction: column;
@@ -50,6 +53,7 @@
     top: 100px;
 }
 
+/* Card di sezione */
 .form-section-card {
     background: #fff;
     padding: 25px;
@@ -67,6 +71,7 @@
     padding-bottom: 10px;
 }
 
+/* Griglie e gruppi input */
 .form-grid-2col {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -114,6 +119,7 @@
     min-height: 120px;
 }
 
+/* Anteprima immagine */
 .sticky-preview-card {
     background: #fff;
     padding: 20px;
@@ -164,6 +170,7 @@
     border-radius: 3px;
 }
 
+/* Footer azioni */
 .form-actions-footer-v2 {
     display: flex;
     justify-content: flex-end;
@@ -263,18 +270,16 @@
     background-color: #cccccc;
 }
 
-/* Gruppo select + bottone "+" */
+/* Elementi utility inline */
 .select-btn-group {
     display: flex;
     gap: 8px;
 }
 
-/* I select dentro al gruppo occupano tutto lo spazio */
 .select-btn-group select {
     flex-grow: 1;
 }
 
-/* Box per nuova macro/micro */
 #box-nuova-macro,
 #box-nuova-micro {
     display: none;
@@ -284,20 +289,17 @@
     border-radius: 6px;
 }
 
-/* Label interna del box inline */
 .inline-box-label {
     font-size: 12px;
     font-weight: bold;
 }
 
-/* Riga con input + bottone "Salva" */
 .box-inline-row {
     display: flex;
     gap: 6px;
     margin-top: 4px;
 }
 
-/* Bottone verde "Salva" inline */
 .btn-save-inline {
     background: #28a745;
     color: white;
@@ -308,14 +310,12 @@
     font-size: 0.9rem;
 }
 
-/* Nascondi il bridge JS */
+
 #js-data-bridge {
     display: none;
 }
 
-/* ==========================================================================
-   RESPONSIVITÀ FORM V2 (Tablet & Smartphone)
-   ========================================================================== */
+/* Responsive design */
 @media (max-width: 768px) {
     .form-content-columns {
         flex-direction: column;
@@ -348,4 +348,29 @@
         width: 100%;
         text-align: center;
     }
+}
+
+@media (max-width: 768px) {
+  .select-btn-group,
+  .box-inline-row {
+    flex-direction: column;
+  }
+
+  .btn-save-inline,
+  .btn-inline-add {
+    width: 100%;
+  }
+
+  .form-title-wrapper h2 {
+    font-size: 1.6rem;
+  }
+
+  .form-section-card,
+  .sticky-preview-card {
+    padding: 18px;
+  }
+
+  .image-preview-box {
+    height: 200px;
+  }
 }

@@ -11,6 +11,7 @@ import javax.servlet.http.HttpServletResponse;
 import model.bean.MicrocategoriaBean;
 import model.dao.MicrocategoriaDAO;
 
+//Servlet che restituisce in JSON le microcategorie di una macrocategoria
 @WebServlet("/GetMicrocategorie")
 public class GetMicrocategorieServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
@@ -27,6 +28,7 @@ public class GetMicrocategorieServlet extends HttpServlet {
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
 
+        // Se il parametro è valido, recupera le microcategorie e costruisce il JSON
         if (macroIdParam != null && !macroIdParam.equalsIgnoreCase("All") && !macroIdParam.trim().isEmpty()) {
             try {
                 int idMacro = Integer.parseInt(macroIdParam);
@@ -34,7 +36,9 @@ public class GetMicrocategorieServlet extends HttpServlet {
                 List<MicrocategoriaBean> lista = microcategoriaDAO.doRetrieveByMacro(idMacro);
                 
                 StringBuilder json = new StringBuilder("[");
+                
                 for (int i = 0; i < lista.size(); i++) {
+                	
                     MicrocategoriaBean m = lista.get(i);
                     json.append("{\"id\":").append(m.getIdMicro())
                         .append(",\"nome\":\"").append(m.getNomeMicro().replace("\"", "\\\"")).append("\"}");
@@ -43,6 +47,7 @@ public class GetMicrocategorieServlet extends HttpServlet {
                 json.append("]");
                 
                 response.getWriter().write(json.toString());
+                
             } catch (NumberFormatException | SQLException e) {
                 e.printStackTrace();
                 response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);

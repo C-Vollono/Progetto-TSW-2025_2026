@@ -1,8 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
 
-    // =========================================================
-    // 1. LOGICA FORM ADMIN (solo nelle pagine che hanno js-data-bridge)
-    // =========================================================
+	// logica form admin
     const dataBridge = document.getElementById('js-data-bridge');
 
     if (dataBridge) {
@@ -177,9 +175,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // =========================================================
-    // 2. MODALE ELIMINAZIONE (sempre attiva nel catalogo admin)
-    // =========================================================
+	// Logica modale eliminazione
     const deleteModalOverlay = document.getElementById('delete-confirm-modal');
     const deleteConfirmBtn = document.getElementById('delete-confirm-btn');
     const deleteCancelBtn = document.getElementById('delete-cancel-btn');

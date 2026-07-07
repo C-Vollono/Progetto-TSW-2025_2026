@@ -478,12 +478,8 @@
                             						</c:if>
                         					</div>
                         					<div class="indirizzo-actions">
-                            					<form action="${pageContext.request.contextPath}/Profilo" method="POST">
-                                					<input type="hidden" name="action" value="eliminaIndirizzo">
-                                					<input type="hidden" name="idSpedizione" value="${ind.idSpedizione}">
-                                					<button type="submit" class="btn-danger-small" onclick="return confirm('Eliminare questo indirizzo?')">Elimina</button>
-                            					</form>
-                        					</div>
+    											<button class="btn-danger-small btn-elimina-indirizzo" data-id="${ind.idSpedizione}">Elimina</button>
+											</div>
                     					</li>
                 					</c:forEach>
             					</ul>
@@ -524,6 +520,22 @@
     					</form>
 				</div>
 				
+				<!-- Modale Conferma Eliminazione Indirizzo -->
+        		<div id="modalConfermaIndirizzo" class="modal-overlay">
+            		<div class="modal-content modal-conferma">
+                		<div class="modal-header modal-header-conferma">
+                    		<h3>Conferma Eliminazione</h3>
+               		 	</div>
+                		<div class="modal-body">
+                    		<p class="modal-conferma-testo">Sei sicuro di voler eliminare questo indirizzo di spedizione?</p>
+                    		<div class="modal-conferma-azioni">
+                        		<button id="btnAnnullaInd" class="btn-annulla">Annulla</button>
+                        		<button id="btnConfermaInd" class="btn-danger-small btn-conferma-azione">Sì, Elimina</button>
+                    		</div>
+                		</div>
+            		</div>
+        		</div>
+				
 				<div class="settings-card settings-card--full">
     				<h3>Metodi di Pagamento</h3>
 
@@ -541,12 +553,8 @@
                             				<span class="indirizzo-telefono">Scadenza: <fmt:formatDate value="${carta.scadenzaCarta}" pattern="MM/yyyy" /></span>
                         				</div>
                         				<div class="indirizzo-actions">
-                            				<form action="${pageContext.request.contextPath}/Profilo" method="POST">
-                                				<input type="hidden" name="action" value="eliminaPagamento">
-                                				<input type="hidden" name="idPagamento" value="${carta.idPagamento}">
-                                				<button type="submit" class="btn-danger-small"onclick="return confirm('Rimuovere questo metodo di pagamento?')">Rimuovi</button>
-                            				</form>
-                        				</div>
+    										<button class="btn-danger-small btn-elimina-pagamento" data-id="${carta.idPagamento}">Rimuovi</button>
+										</div>
                     				</li>
                 				</c:forEach>
             				</ul>
@@ -575,14 +583,29 @@
                 						<label for="intestatario">Intestatario</label>
                 							<input type="text" id="intestatario" name="intestatario" placeholder="Es. Mario Rossi" required>
             						</div>
-            							<div class="input-group-settings">
-                							<label for="scadenzaCarta">Scadenza</label>
-                							<input type="month" id="scadenzaCarta" name="scadenzaCarta" required>
-            							</div>
-        							</div>
-        							<div id="msgPagamento"></div>
-        								<button type="submit" class="btn-gold form-btn">Aggiungi Carta</button>
+            						<div class="input-group-settings">
+                						<label for="scadenzaCarta">Scadenza</label>
+                						<input type="month" id="scadenzaCarta" name="scadenzaCarta" required>
+            						</div>
+        						</div>
+        						<div id="msgPagamento"></div>
+        							<button type="submit" class="btn-gold form-btn">Aggiungi Carta</button>
     					</form>
+						<!-- Modale Conferma Eliminazione Pagamento -->
+        				<div id="modalConfermaPagamento" class="modal-overlay">
+            				<div class="modal-content modal-conferma">
+                				<div class="modal-header modal-header-conferma">
+                    				<h3>Conferma Eliminazione</h3>
+                				</div>
+                				<div class="modal-body">
+                    				<p class="modal-conferma-testo">Sei sicuro di voler rimuovere questo metodo di pagamento?</p>
+                    				<div class="modal-conferma-azioni">
+                        				<button id="btnAnnullaPag" class="btn-annulla">Annulla</button>
+                        				<button id="btnConfermaPag" class="btn-danger-small btn-conferma-azione">Sì, Rimuovi</button>
+                    				</div>
+                				</div>
+            				</div>
+        				</div>
 				</div>	                
             </div>
         </div>

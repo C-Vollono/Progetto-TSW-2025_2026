@@ -9,9 +9,10 @@ import java.util.List;
 import model.bean.DettaglioOrdineBean;
 import util.ConPool;
 
+//DAO per la gestione dei dettagli ordine
 public class DettagliOrdineDAO {
 
-    // 1. INSERISCI UN RECORD DI DETTAGLIO (doSave)
+	// Recupero di tutti i dettagli associati a un ordine
     public void doSave(DettaglioOrdineBean dettaglio) throws SQLException {
         String sql = "INSERT INTO Dettaglio_Ordine (ID_ordine, ID_prodotto, Quantita, Prezzo_unitario_storico, Iva_storicizzata) "
                    + "VALUES (?, ?, ?, ?, ?)";
@@ -29,7 +30,7 @@ public class DettagliOrdineDAO {
         }
     }
 
-    // 2. RECUPERA TUTTI I PRODOTTI DI UN SINGOLO ORDINE (doRetrieveByOrdine)
+    // Recupero di tutti i dettagli associati a un ordine
     public List<DettaglioOrdineBean> doRetrieveByOrdine(int idOrdine) throws SQLException {
         List<DettaglioOrdineBean> lista = new ArrayList<>();
         String sql = "SELECT * FROM Dettaglio_Ordine WHERE ID_ordine = ?";
@@ -48,7 +49,7 @@ public class DettagliOrdineDAO {
         return lista;
     }
 
-    // Metodo interno di utility per il mapping ResultSet -> Bean
+    // Mapping di una riga del ResultSet in un bean
     private DettaglioOrdineBean mapResultSetToBean(ResultSet rs) throws SQLException {
         DettaglioOrdineBean d = new DettaglioOrdineBean();
         d.setIdOrdine(rs.getInt("ID_ordine"));

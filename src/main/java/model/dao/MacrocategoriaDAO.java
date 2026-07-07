@@ -9,9 +9,10 @@ import java.util.List;
 import model.bean.MacrocategoriaBean;
 import util.ConPool;
 
+//DAO per la gestione delle macrocategorie
 public class MacrocategoriaDAO {
 
-	// 1. INSERISCI UN RECORD DI MACROCATEGORIA (doSave)
+    // Salvataggio di una nuova macrocategoria
     public void doSave(MacrocategoriaBean macro) throws SQLException {
         String sql = "INSERT INTO Macrocategoria (Nome_macro) VALUES (?)";
         try (Connection con = ConPool.getConnection();
@@ -21,7 +22,7 @@ public class MacrocategoriaDAO {
         }
     }
 
-    // 2. RECUPERA UNA MACROCATEGORIA IN BASE ALLA CHIAVE (doRetrieveByKey)
+    // Recupero di una macrocategoria tramite chiave primaria
     public MacrocategoriaBean doRetrieveByKey(int idMacro) throws SQLException {
         String sql = "SELECT * FROM Macrocategoria WHERE ID_macro = ?";
         try (Connection con = ConPool.getConnection();
@@ -36,7 +37,7 @@ public class MacrocategoriaDAO {
         return null;
     }
 
-    // 3. RESTITUISCE TUTTE LE MACROCATEGORIE (doRetrieveAll)
+    // Recupero di tutte le macrocategorie
     public List<MacrocategoriaBean> doRetrieveAll() throws SQLException {
         List<MacrocategoriaBean> lista = new ArrayList<>();
         String sql = "SELECT * FROM Macrocategoria";
@@ -50,7 +51,7 @@ public class MacrocategoriaDAO {
         return lista;
     }
 
-    // 4. MODIFICA UNA MACROCATEGORIA PER CHIAVE (doUpdate)
+    // Aggiornamento di una macrocategoria
     public void doUpdate(MacrocategoriaBean macro) throws SQLException {
         String sql = "UPDATE Macrocategoria SET Nome_macro = ? WHERE ID_macro = ?";
         try (Connection con = ConPool.getConnection();
@@ -61,7 +62,7 @@ public class MacrocategoriaDAO {
         }
     }
 
-    // 5. ELIMINA UNA MACROCATEGORIA PER LA CHIAVE (doDelete)
+    // Eliminazione di una macrocategoria
     public void doDelete(int idMacro) throws SQLException {
         String sql = "DELETE FROM Macrocategoria WHERE ID_macro = ?";
         try (Connection con = ConPool.getConnection();
@@ -71,7 +72,7 @@ public class MacrocategoriaDAO {
         }
     }
 
-    // Metodo interno di utility per il mapping ResultSet -> Bean
+    // Mapping di una riga del ResultSet in un bean
     private MacrocategoriaBean mapResultSetToBean(ResultSet rs) throws SQLException {
         MacrocategoriaBean m = new MacrocategoriaBean();
         m.setIdMacro(rs.getInt("ID_macro"));

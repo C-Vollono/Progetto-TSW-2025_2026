@@ -5,6 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let currentController = null;
 
+  //Logica ricerca e suggerimenti
   if (searchInput && searchBox) {
     searchInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {

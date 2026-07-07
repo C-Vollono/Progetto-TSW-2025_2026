@@ -11,6 +11,7 @@ import javax.servlet.http.HttpServletResponse;
 import model.bean.ProdottoBean;
 import model.dao.ProdottoDAO;
 
+//Servlet che restituisce suggerimenti di ricerca in formato JSON
 @WebServlet("/RicercaSuggerimenti")
 public class RicercaSuggerimentiServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
@@ -35,6 +36,7 @@ public class RicercaSuggerimentiServlet extends HttpServlet {
             return;
         }
 
+        // Recupera i suggerimenti e costruisce la risposta JSON
         try {
             List<ProdottoBean> suggerimenti = prodottoDAO.doRetrieveBySearch(testoDigitato.trim());
             
@@ -65,7 +67,6 @@ public class RicercaSuggerimentiServlet extends HttpServlet {
 
         } catch (SQLException e) {
             e.printStackTrace();
-            // Impostiamo lo status HTTP 500 (Internal Server Error)
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
   
             response.getWriter().write("{\"messaggioErrore\": \"Errore di comunicazione con il database durante la ricerca.\"}");

@@ -12,8 +12,10 @@ import model.bean.UtenteBean;
 import model.dao.UtenteDAO;
 import util.PasswordHashing;
 
+//Servlet per autenticazione utente
 @WebServlet("/Login")
 public class LoginServlet extends HttpServlet {
+	
     private static final long serialVersionUID = 1L;
     
     private UtenteDAO utenteDao;
@@ -42,8 +44,9 @@ public class LoginServlet extends HttpServlet {
         String passwordInChiaro = request.getParameter("password");
         String isAjax = request.getParameter("isAjax");
 
-
+        // Validazione base dei dati inseriti
         if (email == null || email.trim().isEmpty() || passwordInChiaro == null || passwordInChiaro.isEmpty()) {
+        	
         	if ("true".equals(isAjax)) {
                 response.setContentType("application/json");
                 response.setCharacterEncoding("UTF-8");
@@ -59,6 +62,7 @@ public class LoginServlet extends HttpServlet {
         //Generazione dell'hash SHA-512 per il confronto
         String passwordCifrata = PasswordHashing.toHash(passwordInChiaro);
 
+        // Verifica credenziali e apertura sessione
         try {
             UtenteBean utente = utenteDao.doRetrieveByLogin(email.trim(), passwordCifrata);
 
@@ -75,6 +79,7 @@ public class LoginServlet extends HttpServlet {
                 if (redirectDopoLogin != null) {
                     url = request.getContextPath() + redirectDopoLogin;
                     session.removeAttribute("redirectDopoLogin");
+                    
                 } else {
                     url = request.getContextPath() + (utente.isIsAdmin() ? "/jsp/admin/admin.jsp" : "/Home");
                 }
@@ -87,13 +92,13 @@ public class LoginServlet extends HttpServlet {
                     response.getWriter().write("{\"success\": true, \"message\": \"Login effettuato!\", \"redirect\": \"" + url + "\"}");
                     return; 
                 }
+                
                 System.out.println("[LoginServlet] Login riuscito per: " + email);
                 response.sendRedirect(url);
                 return;
                 
             } else {
-                //Login fallito
-                //Risposta AJAX
+
                 if ("true".equals(isAjax)) {
                     response.setContentType("application/json");
                     response.setCharacterEncoding("UTF-8");
@@ -109,7 +114,6 @@ public class LoginServlet extends HttpServlet {
         } catch (SQLException e) {
             e.printStackTrace();
             
-            //Risposta AJAX
             if ("true".equals(isAjax)) {
                 response.setContentType("application/json");
                 response.setCharacterEncoding("UTF-8");

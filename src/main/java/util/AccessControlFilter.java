@@ -14,6 +14,7 @@ import javax.servlet.http.HttpSession;
 import javax.servlet.http.HttpFilter;
 import model.bean.UtenteBean;
 
+//Filtro per il controllo degli accessi a risorse comuni e admin
 @WebFilter(filterName = "/AccessControlFilter", urlPatterns = "/*")
 public class AccessControlFilter extends HttpFilter implements Filter {
 
@@ -31,10 +32,10 @@ public class AccessControlFilter extends HttpFilter implements Filter {
         HttpServletRequest httpRequest = (HttpServletRequest) request;
         HttpServletResponse httpResponse = (HttpServletResponse) response;
         
-        // 1. Recuperiamo la sessione (senza crearne una nuova se non esiste)
+        // Recuperiamo la sessione (senza crearne una nuova se non esiste)
         HttpSession session = httpRequest.getSession(false);
         
-        // 2. Estraiamo il Bean Utente e il flag isAdmin
+        // Estraiamo il Bean Utente e il flag isAdmin
         UtenteBean utente = (session != null) ? (UtenteBean) session.getAttribute("utenteLoggato") : null;
         
         Boolean isAdmin = null;
@@ -42,12 +43,12 @@ public class AccessControlFilter extends HttpFilter implements Filter {
             isAdmin = utente.isIsAdmin(); 
         }
         
-        // 3. Controlliamo l'URI completo convertito in MINUSCOLO
+        // Controlliamo l'URI completo convertito in MINUSCOLO
         String path = httpRequest.getRequestURI().toLowerCase();
         
         System.out.println("[AccessControl-DEBUG] Richiesta intercettata verso l'URI: " + path);
         
-        // 4. BLOCCO DELLE ECCEZIONI
+        // BLOCCO DELLE ECCEZIONI
         if (path.contains("/css/") || 
             path.contains("/images/") || 
             path.contains("/js/") || 
@@ -55,7 +56,7 @@ public class AccessControlFilter extends HttpFilter implements Filter {
             path.endsWith("/login") ||
             path.endsWith("registrazione.jsp") || 
             path.endsWith("/registrazione") ||
-            path.endsWith("/logout")) { // <--- AGGIUNTO: Eccezione per la LogoutServlet
+            path.endsWith("/logout")) { 
             
             chain.doFilter(request, response);
             return;
@@ -69,7 +70,7 @@ public class AccessControlFilter extends HttpFilter implements Filter {
         }
         
         // Caso B: L'utente prova ad andare in un'area amministrativa ma non è loggato OPPURE non è admin
-        if (path.contains("/jsp/admin/")) {
+        if (path.contains("/jsp/admin/")  || path.contains("/admin/")) {
             if (utente == null || isAdmin == null || !isAdmin) {
                 System.out.println("[AccessControl] ACCESSO NEGATO su area admin per la risorsa: " + path);
                 

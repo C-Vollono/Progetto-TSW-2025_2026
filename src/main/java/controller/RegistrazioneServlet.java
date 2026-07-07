@@ -119,7 +119,7 @@ public class RegistrazioneServlet extends HttpServlet {
             return;
         }
         
-     //Verifica doppioni prima del salvataggio
+        //Verifica doppioni prima del salvataggio
         try {
             if (utenteDao.checkEmailExists(email)) {
                 if (ajax) { sendJsonError(response, "Email già registrata e utilizzata!"); return; }

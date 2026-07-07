@@ -117,7 +117,7 @@
 	color: var(--accent-gold);
 }
 
-@media screen and (max-width: 768px) {
+@media screen {
 	.cat-card {
 		padding: 25px 15px;
 		font-size: 1.1rem; 

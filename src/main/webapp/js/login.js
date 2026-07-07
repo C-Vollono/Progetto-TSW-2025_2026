@@ -1,4 +1,6 @@
 document.addEventListener("DOMContentLoaded", function() {
+	
+	//Gestione invio form login
     const formLogin = document.getElementById("formLogin");
 
     if (formLogin) {

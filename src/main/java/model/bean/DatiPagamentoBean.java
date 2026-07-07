@@ -4,8 +4,7 @@ import java.io.Serializable;
 import java.sql.Date;
 
 public class DatiPagamentoBean implements Serializable {
-    // Numero di versione per la serializzazione, serve per non far crashare Tomcat in 
-	// caso finisca la RAM, per ricordare la classe anche se si eseguono modifiche 
+
 	private static final long serialVersionUID = 1L;
 
     private int idPagamento;

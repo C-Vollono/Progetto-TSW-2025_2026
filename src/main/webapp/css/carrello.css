@@ -247,6 +247,7 @@
     box-sizing: border-box;
 }
 
+/* responsive design*/
 @media screen and (max-width: 900px) {
     .cart-container {
         flex-direction: column;

@@ -1,11 +1,13 @@
 @charset "UTF-8";
 
+/*LAYOUT GENERALE*/
 .catalog-section {
     padding: 20px;
     max-width: 1400px;
     margin: 0 auto;
 }
 
+/*HEADER E AZIONI*/
 .catalog-header {
     display: flex;
     justify-content: space-between;
@@ -45,6 +47,7 @@
     background-color: #966d26;
 }
 
+/*MESSAGGI ALERT*/
 .alert-message {
     padding: 12px;
     margin-bottom: 20px;
@@ -65,7 +68,7 @@
     border: 1px solid #f5c6cb;
 }
 
-/* CARD PRODOTTI ADMIN */
+/* Struttura griglia prodotti */
 .catalog-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -82,7 +85,6 @@
     flex-direction: column;
 }
 
-/* BOX IMMAGINE CARD ADMIN */
 .product-image {
     width: 100%;
     height: 220px;
@@ -101,6 +103,7 @@
     display: block;
 }
 
+/* Stili info prodotto e azioni */
 .product-info {
     padding: 15px;
 }
@@ -124,7 +127,6 @@
     color: #b5832e;
 }
 
-/* BOTTONI AZIONE */
 .product-actions {
     margin-top: 15px;
     display: flex;
@@ -171,16 +173,7 @@
     background-color: #e03333;
 }
 
-/* RESPONSIVE GRID */
-@media (max-width: 1024px) {
-    .catalog-grid { grid-template-columns: repeat(2, 1fr); }
-}
-
-@media (max-width: 600px) {
-    .catalog-grid { grid-template-columns: 1fr; }
-}
-
-/* FIX STICKY HEADER */
+/* Elementi sticky e posizionamento */
 header, .admin-header, .navbar {
     position: sticky;
     top: 0;
@@ -192,8 +185,7 @@ header, .admin-header, .navbar {
     z-index: 10 !important; 
 }
 
-/* MODALE CONFERMA ELIMINAZIONE */
-
+/* Modale eliminazione */
 .delete-modal-overlay {
     position: fixed;
     inset: 0;
@@ -231,7 +223,6 @@ header, .admin-header, .navbar {
     margin-top: 20px;
 }
 
-/* Stile base per il bottone "Annulla" nella modale */
 .btn-secondary {
     background-color: #cccccc;
     color: #222222;
@@ -246,4 +237,49 @@ header, .admin-header, .navbar {
 
 .btn-secondary:hover {
     background-color: #b5b5b5;
+}
+
+/* Responsive design */
+@media (max-width: 1024px) {
+    .catalog-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 600px) {
+    .catalog-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+  .catalog-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 15px;
+  }
+
+  .catalog-header-title h2 {
+    font-size: 1.7rem;
+  }
+
+  .btn-add-product {
+    width: 100%;
+    text-align: center;
+  }
+
+  .product-actions {
+    flex-direction: column;
+  }
+
+  .delete-modal {
+    min-width: auto;
+    width: calc(100% - 32px);
+    max-width: 100%;
+    padding: 18px;
+  }
+
+  .delete-modal .modal-buttons {
+    flex-direction: column;
+  }
+
+  .delete-modal .modal-buttons button {
+    width: 100%;
+  }
 }

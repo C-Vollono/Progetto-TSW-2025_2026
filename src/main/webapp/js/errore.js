@@ -1,6 +1,7 @@
 
 document.addEventListener("DOMContentLoaded", function() {
 
+	// Inizializzazione timer
     const countdownElement = document.getElementById('countdown');
    
     if (!countdownElement) return;
@@ -12,7 +13,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
     let secondiRimanenti = 10;
 
-
+	// Gestione countdown e reindirizzamento
     const timer = setInterval(function() {
         secondiRimanenti--;
         

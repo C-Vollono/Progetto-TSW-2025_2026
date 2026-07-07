@@ -1,5 +1,6 @@
 @charset "UTF-8";
 
+/* Contenitore principale ordini */
 .admin-orders-container {
     max-width: 1400px;
     margin: 40px auto;
@@ -7,6 +8,7 @@
     font-family: Arial, sans-serif;
 }
 
+/* Header e titolo sezione */
 .orders-header {
     display: flex;
     justify-content: space-between;
@@ -27,6 +29,7 @@
     color: #b5832e;
 }
 
+/* Barre di controllo e filtri */
 .orders-controls-bar {
     background: #fdfdfd;
     border: 1px solid #eaeaea;
@@ -164,11 +167,35 @@
     min-width: 110px;
 }
 
-.status-elaborazione { background-color: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
-.status-spedito { background-color: #cce5ff; color: #004085; border: 1px solid #b8daff; }
-.status-consegnato { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
-.status-annullato { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
-.status-default { background-color: #e2e3e5; color: #383d41; border: 1px solid #d6d8db; }
+.status-elaborazione {
+	background-color: #fff3cd; 
+	color: #856404; 
+	border: 1px solid #ffeeba;
+}
+
+.status-spedito {
+	background-color: #cce5ff; 
+	color: #004085; 
+	border: 1px solid #b8daff; 
+}
+
+.status-consegnato {
+	background-color: #d4edda; 
+	color: #155724; 
+	border: 1px solid #c3e6cb; 
+}
+
+.status-annullato {
+	background-color: #f8d7da; 
+	color: #721c24; 
+	border: 1px solid #f5c6cb; 
+}
+
+.status-default { 
+	background-color: #e2e3e5; 
+	color: #383d41; 
+	border: 1px solid #d6d8db; 
+}
 
 .actions-cell {
     display: flex;
@@ -298,9 +325,7 @@
     text-decoration: underline;
 }
 
-/* ==========================================================================
-   3. RESPONSIVITÀ (Tablet e Smartphone)
-   ========================================================================== */
+/* Responsive design per tablet e mobile */
 @media (max-width: 900px) {
     .orders-filter-form {
         flex-direction: column;
@@ -323,4 +348,65 @@
     .wireframe-grid {
         grid-template-columns: 1fr;
     }
+}
+
+@media (max-width: 900px) {
+  .orders-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .orders-header-title h2 {
+    font-size: 1.7rem;
+  }
+
+  .orders-search-wrapper {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .filter-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .filter-item select {
+    width: 100%;
+  }
+
+  .actions-cell {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .btn-action {
+    width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .orders-table {
+    min-width: 700px;
+  }
+
+  .orders-table th,
+  .orders-table td {
+    padding: 12px 10px;
+    font-size: 0.9rem;
+  }
+
+  .status-badge {
+    min-width: 90px;
+    font-size: 0.75rem;
+  }
+
+  .wireframe-box {
+    padding: 15px;
+  }
+
+  .wireframe-header h2 {
+    font-size: 1.25rem;
+  }
 }

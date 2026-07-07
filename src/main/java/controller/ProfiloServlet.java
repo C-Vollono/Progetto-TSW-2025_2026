@@ -31,11 +31,13 @@ import model.dao.PreferitiDAO;
 import model.dao.RecensioneDAO;
 import model.bean.RecensioneBean;
 
-
+//Servlet che gestisce il profilo utente
 @WebServlet("/Profilo")
 @MultipartConfig(fileSizeThreshold = 1024 * 1024, maxFileSize = 1024 * 1024 * 5, maxRequestSize = 1024 * 1024 * 5 * 5)
 public class ProfiloServlet extends HttpServlet {
+	
     private static final long serialVersionUID = 1L;
+    
     private OrdineDAO ordineDAO;
     private TicketDAO ticketDAO;
     private UtenteDAO utenteDAO;
@@ -158,6 +160,7 @@ public class ProfiloServlet extends HttpServlet {
             
             // AGGIUNGI INDIRIZZO
             if ("aggiungiIndirizzo".equals(action)) {
+            	
                 DatiSpedizioneBean ind = new DatiSpedizioneBean();
                 ind.setIdUtente(utente.getIdUtente());
                 ind.setVia(request.getParameter("via").trim());
@@ -174,6 +177,7 @@ public class ProfiloServlet extends HttpServlet {
 
             // ELIMINA INDIRIZZO
             if ("eliminaIndirizzo".equals(action)) {
+            	
                 int idSpedizione = Integer.parseInt(request.getParameter("idSpedizione"));
                 DatiSpedizioneBean ind = spedizioneDAO.doRetrieveByKey(idSpedizione);
                 if (ind != null && ind.getIdUtente() == utente.getIdUtente()) {
@@ -187,6 +191,7 @@ public class ProfiloServlet extends HttpServlet {
             
             //CARTA DI PAGAMENTO
             if ("aggiungiPagamento".equals(action)) {
+            	
                 String numeroCarta = request.getParameter("numeroCarta").replaceAll("\\s+", "");
                 String oscurato = "****" + numeroCarta.substring(numeroCarta.length() - 4);
 
@@ -203,6 +208,7 @@ public class ProfiloServlet extends HttpServlet {
             }
 
             if ("eliminaPagamento".equals(action)) {
+            	
                 int idPagamento = Integer.parseInt(request.getParameter("idPagamento"));
                 DatiPagamentoBean carta = pagamentoDAO.doRetrieveByKey(idPagamento);
                 if (carta != null && carta.getIdUtente() == utente.getIdUtente()) {
@@ -216,6 +222,7 @@ public class ProfiloServlet extends HttpServlet {
 
             //RIMUOVI DAI PREFERITI
             if ("rimuoviPreferito".equals(action)) {
+            	
                 int idProdotto = Integer.parseInt(request.getParameter("idProdotto"));
                 preferitiDAO.doDelete(utente.getIdUtente(), idProdotto);
                 response.getWriter().write("{\"success\": true, \"message\": \"Prodotto rimosso dai preferiti.\"}");
@@ -224,11 +231,14 @@ public class ProfiloServlet extends HttpServlet {
             
             //ELIMINA RECENSIONE
             if ("eliminaRecensione".equals(action)) {
+            	
                 int idRecensione = Integer.parseInt(request.getParameter("idRecensione"));
                 RecensioneBean r = recensioneDAO.doRetrieveByKey(idRecensione);
+                
                 if (r != null && r.getIdUtente() == utente.getIdUtente()) {
                     recensioneDAO.doDelete(idRecensione);
                     response.getWriter().write("{\"success\": true, \"message\": \"Recensione eliminata.\"}");
+                    
                 } else {
                     sendJsonError(response, "Recensione non trovato o non autorizzata.");
                 }
@@ -254,17 +264,20 @@ public class ProfiloServlet extends HttpServlet {
 
                 Part filePart = request.getPart("allegato");
                 if (filePart != null && filePart.getSize() > 0) {
+                	
                     String fileName = Paths.get(filePart.getSubmittedFileName()).getFileName().toString();
                     String uniqueFileName = System.currentTimeMillis() + "_" + fileName;
                     
                     String uploadPath = getServletContext().getRealPath("") + File.separator + "images" + File.separator + "tickets";
                     File uploadDir = new File(uploadPath);
+                    
                     if (!uploadDir.exists()) {
                         uploadDir.mkdirs();
                     }
                     
                     filePart.write(uploadPath + File.separator + uniqueFileName);
                     nuovoTicket.setAllegato(uniqueFileName);
+                    
                 } else {
                     nuovoTicket.setAllegato(null);
                 }
@@ -276,10 +289,12 @@ public class ProfiloServlet extends HttpServlet {
             
             //DETTAGLI TICKET
             if ("dettagliTicket".equals(action)) {
+            	
                 int idTicket = Integer.parseInt(request.getParameter("idTicket"));
                 TicketBean ticket = ticketDAO.doRetrieveByKey(idTicket);
                 
                 if (ticket != null && ticket.getIdUtente() == utente.getIdUtente()) {
+                	
                     String descrizione = ticket.getDescrizione() != null ? 
                         ticket.getDescrizione().replace("\"", "\\\"").replace("\n", "\\n") : "";
                         
@@ -292,6 +307,7 @@ public class ProfiloServlet extends HttpServlet {
                         + "\"stato\": \"" + stato + "\", "
                         + "\"allegato\": \"" + allegato + "\""
                         + "}");
+                    
                 } else {
                     sendJsonError(response, "Ticket non trovato o non autorizzato.");
                 }
@@ -346,6 +362,7 @@ public class ProfiloServlet extends HttpServlet {
                     json.append("\"prodotti\": [");
                     
                     for (int i = 0; i < dettagli.size(); i++) {
+                    	
                         model.bean.DettaglioOrdineBean dett = dettagli.get(i);
                         ProdottoBean prod = prodDAO.doRetrieveByKey(dett.getIdProdotto());
                         
